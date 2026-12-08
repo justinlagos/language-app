@@ -22,9 +22,13 @@ module.exports = async (req, res) => {
       res.setHeader('X-Audio-Model', out.model || '');
       res.setHeader('Access-Control-Expose-Headers', 'X-Audio-Status, X-Audio-Provider, X-Audio-Fallback-Voice, X-Audio-Model');
       // Stand-in voices are cached briefly, so the intended voice takes over once the plan allows it.
-      res.setHeader('Cache-Control', out.fallbackVoice ? 'public, max-age=3600, s-maxage=21600' : 'public, max-age=86400, s-maxage=31536000, immutable');
+      // Indigenius clips are cached for a week: each generation costs credits, and the clips will change.
+      res.setHeader('Cache-Control', out.fallbackVoice ? 'public, max-age=3600, s-maxage=21600' : out.cache === 'week' ? 'public, max-age=86400, s-maxage=604800' : 'public, max-age=86400, s-maxage=31536000, immutable');
       return res.status(200).send(out.audio);
     }
+    // Failed: try the next provider (for example when Indigenius credits run out), unless one was asked for.
+    console.warn(`tts ${p.id} failed for ${id}: ${out.error}`);
+    if (!want && p !== list[list.length - 1]) continue;
     res.setHeader('Cache-Control', 'no-store');
     return res.status(502).json({ error: out.error, provider: p.id });
   }
