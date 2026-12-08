@@ -1,6 +1,6 @@
-# Nnọọ: product and learning architecture (v2)
+# Product and learning architecture (v2, revised 8 Dec 2026 for Yoruba and the new interface)
 
-Supersedes the character-led direction and the Gate 1 story architecture. Working name: nnọọ.
+Supersedes the character-led direction and the Gate 1 story architecture. Languages: Igbo and Yoruba. The in-app mark is the word for welcome in the language being learned (nnọọ, ẹ káàbọ̀) until a product name is chosen.
 
 ## 1. Audit decisions
 
@@ -18,21 +18,18 @@ Supersedes the character-led direction and the Gate 1 story architecture. Workin
 
 ## 2. Information architecture
 
-Primary navigation (bottom bar on phone and tablet, sidebar on desktop):
+Four places, always in the same order (bottom bar on phones, left rail on desktop):
 
-1. **Today**: the personal plan. Answers: what to do now, where I stopped, what is due, what I am working towards.
-2. **Learn**: the curriculum. Levels, units, lessons, objectives, prerequisites.
-3. **Speak**: guided conversations and speaking drills.
-4. **Practise**: review (spaced repetition), listening, Pronunciation Studio.
-5. **Library**: my vocabulary, dictionary, grammar.
+1. **Learn**: greeting in the language, the one next lesson, review due, the unit as a path. Unit pages hold objectives and grammar.
+2. **Speak**: guided conversations, speaking from memory, Tone studio.
+3. **Practise**: review (spaced repetition), single-skill sessions, Words (all items with search), grammar notes.
+4. **You**: language switch, progress, family and reports, switch learner, settings, voice and content status.
 
-Secondary (from the profile button): Progress, Family, Settings.
-
-Every destination has working content in the first build. Items that depend on unavailable technology (open AI conversation, Igbo speech recognition) are described on the screen where a learner would look for them, with the reason, never as a dead button.
+Young children (4 to 7) see Learn and Practise only; You sits behind a grown-ups check. Items that depend on unavailable technology (free AI conversation, speech recognition) are explained where a learner would look for them, never shown as a dead button.
 
 ## 3. Curriculum model
 
-Language pack → Course → Level → Unit → Lesson → Activity. All content lives in JSON under `content/<lang>/`. The app has no Igbo text in its code.
+Language pack → Course → Level → Unit → Lesson → Activity. All content lives in JSON under `content/<lang>/` (`ig`, `yo`). The app has no target-language text in its code. Inside a pack, target-language text is under `ig` for Igbo and under the language code otherwise (`yo`); it is copied to one internal field on load.
 
 - **Level**: Foundation, Beginner, Elementary, Intermediate, Upper intermediate, Advanced. Each has stated outcomes.
 - **Unit**: title, level, objectives, prerequisites (unit ids), grammar points, lessons.
@@ -40,7 +37,14 @@ Language pack → Course → Level → Unit → Lesson → Activity. All content
 - **Item**: a word or phrase with English meaning, type, parts, accepted written forms, notes, tone marks where sourced, validation status and source.
 - **Activity**: an exercise type plus its data. Lessons can list activities explicitly; otherwise the lesson builder generates a sequence from the lesson's items, adapted to the learner (section 6).
 
-Language-specific behaviour (special letters, tone mark handling, vowel harmony notes) is declared in the language pack, so a second language is a new folder, not new code.
+Language-specific behaviour is declared in `pack.json`, so a language is a new folder, not new code:
+- `keys`: the special-letter row (Igbo ị ọ ụ ṅ; Yoruba ẹ ọ ṣ), `toneKeys` adds high and low tone marks.
+- `checking.tones`: `ignore` (Igbo, written without tone marks) or `lenient` (Yoruba: an answer typed without tone marks is accepted and the full spelling shown; different tone marks are "close").
+- `orthography.toneMarksInEverydayText`: when true, tone lines are read from the spelling.
+- `soundsLesson`: the letter words and tone set for the sounds lesson and tone review.
+- `greetingsByTime`, `hello`, `dottedLetters`.
+
+Progress is stored per learner and per language (`<learnerId>:<lang>`; Igbo keeps the original key). Clip ids carry the language (`yo:i.bawo_ni`).
 
 ## 4. Exercise engine
 
@@ -48,9 +52,9 @@ Language-specific behaviour (special letters, tone mark handling, vowel harmony 
 | --- | --- | --- | --- |
 | introduce | Hears a phrase, sees it, repeats it, can slow it | exposure, speaking (with model) | Self-rated. Not marked. |
 | listen-choose | Hears audio only, picks the meaning. Normal or slow speed | listening | Machine checked |
-| read-choose | Reads Igbo, picks the meaning | reading, recognition | Machine checked |
+| read-choose | Reads the phrase, picks the meaning | reading, recognition | Machine checked |
 | build | Puts word tiles in order to make a sentence | construction | Machine checked |
-| type | Writes the Igbo for an English prompt, with a dotted-letter keyboard row | recall, writing | Machine checked; tone marks ignored; missing dots flagged as "close" |
+| type | Writes the phrase for an English prompt, with a special-letter row | recall, writing | Machine checked; tone handling per pack; missing dots flagged as "close" |
 | gap | Fills the missing word in a sentence | recall, grammar | Machine checked |
 | grammar | Applies a rule (word order, vowel prefix) | grammar | Machine checked |
 | fix | Finds the error in a sentence | grammar, construction | Machine checked |
@@ -80,19 +84,19 @@ Spaced repetition: per item interval ladder 1, 3, 7, 16, 35 days. Wrong answer d
 
 ## 6. Personalisation
 
-Learner categories from onboarding and the optional proficiency check:
-- **New to Igbo**: full lesson sequence, model before production.
+Learner categories from one onboarding question (new; a few words; understand a lot but struggle to reply; can hold a simple conversation) and the optional proficiency check:
+- **New to the language**: full lesson sequence, model before production.
 - **Receptive heritage speaker** (understands, struggles to respond): recognition checks for known items are skipped; lessons switch to a speaking-focus sequence (recall, build, respond, speak, answer first and hear the model after).
 - **Some speaking**: tested-out lessons marked as known; starts at the first unit objective not demonstrated.
 - **Young child (4 to 7)**: no typing, short sessions, instructions spoken, larger targets, no grammar notes, no self-rating.
 - **Child (8 to 12)** and **teen**: typing allowed, grammar notes in short form.
 
-Recommendation order for Today: unfinished lesson, due reviews (if 5 or more), next lesson, weakest skill practice, conversation unlocked by recent lessons.
+Learn shows one next lesson (unfinished first) and review when due. Progress recommends the weakest measured skill.
 
 ## 7. Speech architecture
 
 Unchanged contracts (TTS, STT, streaming, voice detection, playback, pronunciation display, turn-taking). Changes:
-- Neutral voice roles: `voice_f1`, `voice_m1` (Igbo speech), `voice_en` (spoken English instructions for young children). Mapped to provider voices in one server file and overridable by environment variable.
+- Neutral voice roles: `voice_f1`, `voice_m1` (target-language speech), `voice_en` (spoken English instructions for young children). Yoruba lines are sent to Eleven v3 with `language_code: yo` (ElevenLabs lists Yoruba for v3, not Igbo). Mapped to provider voices in one server file and overridable by environment variable.
 - Playback routed through an analyser so the interface can draw real audio levels.
 - Clip ids built from the new content files: items, conversation turns, comprehension passages, instructions.
 - STT stays off. Children's audio never leaves the device.
@@ -108,12 +112,13 @@ Welcome and onboarding; learner profile; optional proficiency check; Today; curr
 ## 10. Assumptions
 
 - Standard Igbo (Igbo Izugbe) spelling. Tone marks only where a source is cited.
-- All Igbo content is an AI-assisted draft until a native reviewer signs it off. The app says so on every item.
-- ElevenLabs voices are a development stand-in and their Igbo has not been checked.
+- Standard Yoruba spelling with full tone marks. The two tone sets (ọkọ, igba) come from the UCLA Phonetics Lab Archive Yoruba word list and Yorùbá Yé Mi (COERLL); other items are drafted from university teaching materials.
+- All content in both languages is an AI-assisted draft until native reviewers sign it off. The app says so on Learn, in Words and on the status page.
+- ElevenLabs voices are a development stand-in and have not been checked by native speakers.
 
 ## 11. Dependencies
 
-Native Igbo reviewer(s) for all content and audio. Recorded native audio. Indigenius AI access and documentation. ElevenLabs key (development). Cross-device accounts (needs a backend such as Supabase). Object photography for young children's vocabulary. Final product name.
+Native Igbo and Yoruba reviewers for all content and audio. Recorded native audio. Indigenius AI access and documentation. ElevenLabs key (development). Cross-device accounts (needs a backend such as Supabase). Object photography for young children's vocabulary. Final product name.
 
 ## 12. Acceptance criteria per pass
 
