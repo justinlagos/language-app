@@ -23,7 +23,8 @@ function parseMap(name, base) {
 const elevenVoices = () => parseMap('ELEVENLABS_VOICE_MAP', ELEVENLABS_DEFAULT_VOICES);
 const stockVoices = () => parseMap('ELEVENLABS_STOCK_MAP', ELEVENLABS_STOCK_VOICES);
 // Which languages to name with language_code, per model.
-const LANG_CODES = { eleven_v3: ['yo'], eleven_v4: ['yo', 'ig'] };
+// Eleven v4 accepted 'yo' and refused 'ig' in testing on 8 Dec 2026, so Igbo is sent without a code.
+const LANG_CODES = { eleven_v3: ['yo'], eleven_v4: ['yo'] };
 const langCode = (model, lang) => (LANG_CODES[model] || []).includes(lang);
 
 const elevenlabs = {
@@ -45,7 +46,8 @@ const elevenlabs = {
     const voiceIds = [...new Set([preferred, stock, ELEVENLABS_LAST_RESORT])].filter((v) => !refused.has(v));
     // clip.model is set only by side-by-side tests (/api/tts?p=elevenlabs&m=v4). It is tried alone,
     // with no fallback to older models, so a test hears only the model it asked for.
-    const models = clip.model ? [clip.model] : [process.env.ELEVENLABS_MODEL, 'eleven_v3', 'eleven_multilingual_v2'].filter(Boolean);
+    // Eleven v4 for everything since 8 Dec 2026. v3 is tried only if a v4 request fails, so a lesson is never silent.
+    const models = clip.model ? [clip.model] : [...new Set([process.env.ELEVENLABS_MODEL || 'eleven_v4', 'eleven_v4', 'eleven_v3'])];
     let last = '';
     let noLangCode = false;
     for (const voiceId of voiceIds) {

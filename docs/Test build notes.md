@@ -22,8 +22,9 @@ See `Design system v4.md` and `V4 change log.md`. Noto Sans Variable; locked pal
 
 ## Voice status
 
-- **Indigenius AI is switched on (8 Dec 2026) for internal testing**: native Igbo and Yoruba voices for every Igbo and Yoruba clip; ElevenLabs for English instructions and as automatic fallback. Most clips still end with a spoken credit to Indigenius AI. About 3,400 free credits were left when it went on, roughly 80 new clips.
-- ElevenLabs Eleven v3 lists Yoruba (sent with language code `yo`), not Igbo.
+- **All speech uses ElevenLabs Eleven v4 (8 Dec 2026, 21:15)**: English, Igbo and Yoruba. v3 is tried only if a v4 request fails. Yoruba is sent with language code `yo`; v4 refused `ig`, so Igbo is sent without one and is a guess from the general model. `CONTENT_VERSION` raised to 9 to replace cached clips.
+- **Indigenius AI is in test mode** (`INDIGENIUS_TTS=test`): not used in lessons, still reachable with `/api/tts?...&p=indigenius` for side-by-side checks. Set it back to `on` to make the native voices first choice for Igbo and Yoruba again. It was on from 20:00 to 21:15 on 8 Dec 2026.
+- A rough pitch check on the tone sets found v4 no better than v3 on tone: it gave all four Igbo akwa words the same falling shape and lost the rise on Yoruba ọkọ́. Native review on the listening page decides.
 - The key is on a free plan, so the mapped Nigerian library voices are refused and stock voices stand in. A paid plan switches to the intended voices with no code change.
 - Audio is generated only when played, two requests at a time.
 - Consider rotating the key, since it was shared in chat.
