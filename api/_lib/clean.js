@@ -95,7 +95,7 @@ function plausible(text, seconds) {
   return seconds >= 0.1 * n + 0.08 && seconds <= 0.45 * n + 1.2;
 }
 
-async function alignCut(wav, full, text) {
+async function alignCut(wav, full, text, meta) {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key || process.env.CLEAN_ALIGN === 'off') return null;
   const form = new FormData();
@@ -105,6 +105,8 @@ async function alignCut(wav, full, text) {
   if (!r.ok) { console.warn(`clean: alignment refused ${r.status} ${(await r.text()).slice(0, 160)}`); return null; }
   const a = await r.json();
   const words = (a.words || []).filter((w) => letters(w.text || ''));
+  // Diagnostics for tuning: word times and the source file, in the function logs only.
+  console.info('clean_debug ' + JSON.stringify({ text, spoken: full, file: meta && meta.file, loss: a.loss, words: words.map((w) => [w.text, +(+w.start).toFixed(3), +(+w.end).toFixed(3)]) }));
   const want = letters(text).length;
   let got = 0, last = -1;
   for (let i = 0; i < words.length; i++) { got += letters(words[i].text).length; if (got >= want) { last = i; break; } }
@@ -130,7 +132,7 @@ function loudnessCut(x, rate, full, text) {
 }
 
 // Returns { audio, method, seconds } or null when no cut passes the plausibility check.
-async function cleanSpeech(buf, requested, spoken) {
+async function cleanSpeech(buf, requested, spoken, meta) {
   const w = parseWav(buf);
   if (!w) return { audio: buf, method: 'none' };
   const same = letters(requested) === letters(spoken || requested);
@@ -139,7 +141,7 @@ async function cleanSpeech(buf, requested, spoken) {
     return { audio: writeWav(w.x, w.rate, Math.max(0, (on - 8) / 100), (off + 12) / 100), method: 'trim', seconds: (off - on) / 100 };
   }
   let cut = null;
-  try { cut = await alignCut(buf, spoken, requested); } catch (e) { console.warn('clean: alignment failed', String(e).slice(0, 120)); }
+  try { cut = await alignCut(buf, spoken, requested, meta); } catch (e) { console.warn('clean: alignment failed', String(e).slice(0, 120)); }
   if (cut) cut = snapToPauses(w.x, w.rate, cut);
   if (!cut || !plausible(requested, cut.end - cut.start)) {
     if (cut) console.warn(`clean: alignment cut implausible ${(cut.end - cut.start).toFixed(2)}s`);

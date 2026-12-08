@@ -110,7 +110,7 @@ const indigenius = {
       const a = await fetch(file, { headers: { 'user-agent': 'language-app/1.0' } });
       if (!a.ok) return { ok: false, error: 'provider_failed' };
       // Keep only the requested words: drop the leading silence and the spoken credit Indigenius adds.
-      const clean = await cleanSpeech(Buffer.from(await a.arrayBuffer()), clip.text, d.data.content);
+      const clean = await cleanSpeech(Buffer.from(await a.arrayBuffer()), clip.text, d.data.content, { file });
       if (!clean) { console.warn(`indigenius clip not clean enough: ${clip.text}`); return { ok: false, error: 'unclean' }; }
       console.info(`indigenius ok clean=${clean.method} ${clean.seconds}s`);
       return { ok: true, audio: clean.audio, mime: 'audio/wav', model: 'indigenius_voice_native', voiceId: voice, fallbackVoice: false, cache: 'week', clean: clean.method };

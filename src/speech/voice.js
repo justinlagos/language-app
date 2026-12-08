@@ -3,7 +3,7 @@
 import { recordings } from './registry.js';
 import { contour } from './pitch.js';
 
-export const CONTENT_VERSION = '6';
+export const CONTENT_VERSION = '7';
 const cache = new Map();
 let current = null;
 let currentEnv = null;
