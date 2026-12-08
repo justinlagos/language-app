@@ -30,7 +30,7 @@ function parseWav(buf) {
 
 function writeWav(x, rate, a, b) {
   const s = Math.max(0, Math.round(a * rate)), e = Math.min(x.length, Math.round(b * rate));
-  const n = Math.max(0, e - s), fin = Math.round(rate * 0.01), fout = Math.round(rate * 0.02);
+  const n = Math.max(0, e - s), fin = Math.round(rate * 0.01), fout = Math.round(rate * 0.03);
   const out = Buffer.alloc(44 + n * 2);
   out.write('RIFF', 0); out.writeUInt32LE(36 + n * 2, 4); out.write('WAVE', 8); out.write('fmt ', 12);
   out.writeUInt32LE(16, 16); out.writeUInt16LE(1, 20); out.writeUInt16LE(1, 22); out.writeUInt32LE(rate, 24);
@@ -72,30 +72,37 @@ function smooth(db) {
   return db.map((_, i) => { let s = 0, c = 0; for (let j = i - 2; j <= i + 2; j++) if (j >= 0 && j < db.length) { s += db[j]; c++; } return s / c; });
 }
 
-// Alignment times for these languages land slightly early. Move the end forward to the first real
-// pause (60 ms or more below -30 dB) within 400 ms, else to the quietest point there; move the start
-// back to silence. This keeps the last syllable whole and never reaches into the next sentence.
-function snapToPauses(x, rate, cut) {
-  const db = loudness(x, rate), sm = smooth(db);
-  const e = Math.round(cut.end * 100), s = Math.round(cut.start * 100);
-  let end = -1, quietest = e, qv = Infinity;
-  for (let i = Math.max(0, e - 5); i < Math.min(sm.length - 6, e + 40); i++) {
-    if (sm[i] < qv) { qv = sm[i]; quietest = i; }
-    let run = 0; while (run < 6 && sm[i + run] < -30) run++;
-    if (run === 6) { end = i + 3; break; }
-  }
-  if (end < 0) end = quietest + 2;
-  let start = s;
-  for (let i = s; i >= Math.max(0, s - 30); i--) { start = i; if (db[i] < -40) break; }
-  return Object.assign({}, cut, { start: start / 100, end: end / 100 });
-}
-
 function plausible(text, seconds) {
   const n = syllables(text);
   return seconds >= 0.1 * n + 0.08 && seconds <= 0.45 * n + 1.2;
 }
 
-async function alignCut(wav, full, text, meta) {
+// Where the requested words end, from aligned word times: the last requested word and the next word.
+function lastWord(words, text) {
+  const want = letters(text).length;
+  let got = 0;
+  for (let i = 0; i < words.length; i++) { got += letters(words[i].text).length; if (got >= want) return i; }
+  return -1;
+}
+
+// Turn aligned times into a cut. The end goes at the start of the pause after the last requested
+// word if there is one (Yoruba has a clear pause between sentences); otherwise at the end of that
+// word (Igbo often runs straight into the next sentence). The start goes back to silence.
+function cutFromWords(x, rate, words, text) {
+  const i = lastWord(words, text);
+  if (i < 0) return null;
+  const db = loudness(x, rate);
+  const le = Math.round(words[i].end * 100), ns = words[i + 1] ? Math.round(words[i + 1].start * 100) : db.length - 1;
+  let end = le;
+  for (let f = Math.max(0, le - 5); f < Math.min(ns, db.length); f++) {
+    if (db[f] < -30) { let run = 0; while (run < 4 && f + run < db.length && db[f + run] < -30) run++; end = Math.min(f + run, ns - 1); break; }
+  }
+  let start = Math.round(words[0].start * 100);
+  for (let f = start; f >= Math.max(0, start - 30); f--) { start = f; if (db[f] < -40) break; }
+  return { start: Math.max(0, start - 2) / 100, end: end / 100, method: 'alignment' };
+}
+
+async function alignCut(wav, x, rate, full, text, meta) {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key || process.env.CLEAN_ALIGN === 'off') return null;
   const form = new FormData();
@@ -107,14 +114,7 @@ async function alignCut(wav, full, text, meta) {
   const words = (a.words || []).filter((w) => letters(w.text || ''));
   // Diagnostics for tuning: word times and the source file, in the function logs only.
   console.info('clean_debug ' + JSON.stringify({ text, spoken: full, file: meta && meta.file, loss: a.loss, words: words.map((w) => [w.text, +(+w.start).toFixed(3), +(+w.end).toFixed(3)]) }));
-  const want = letters(text).length;
-  let got = 0, last = -1;
-  for (let i = 0; i < words.length; i++) { got += letters(words[i].text).length; if (got >= want) { last = i; break; } }
-  if (last < 0 || !words.length) return null;
-  const start = Math.max(0, words[0].start - 0.08);
-  const next = words[last + 1];
-  const end = next ? Math.min(next.start - 0.02, (words[last].end + next.start) / 2 + 0.06) : words[last].end + 0.12;
-  return { start, end, method: 'alignment', loss: a.loss };
+  return cutFromWords(x, rate, words, text);
 }
 
 function loudnessCut(x, rate, full, text) {
@@ -128,7 +128,7 @@ function loudnessCut(x, rate, full, text) {
     if (sm[i] <= sm[i - 1] && sm[i] <= sm[i + 1]) { const c = sm[i] + (12 * Math.abs(i - est)) / Math.max(span, 10); if (c < bc) { bc = c; best = i; } }
   }
   if (best < 0) best = Math.round(est);
-  return snapToPauses(x, rate, { start: Math.max(0, (on - 8) / 100), end: (best + 2) / 100, method: 'loudness' });
+  return { start: Math.max(0, (on - 8) / 100), end: (best + 2) / 100, method: 'loudness' };
 }
 
 // Returns { audio, method, seconds } or null when no cut passes the plausibility check.
@@ -141,8 +141,7 @@ async function cleanSpeech(buf, requested, spoken, meta) {
     return { audio: writeWav(w.x, w.rate, Math.max(0, (on - 8) / 100), (off + 12) / 100), method: 'trim', seconds: (off - on) / 100 };
   }
   let cut = null;
-  try { cut = await alignCut(buf, spoken, requested, meta); } catch (e) { console.warn('clean: alignment failed', String(e).slice(0, 120)); }
-  if (cut) cut = snapToPauses(w.x, w.rate, cut);
+  try { cut = await alignCut(buf, w.x, w.rate, spoken, requested, meta); } catch (e) { console.warn('clean: alignment failed', String(e).slice(0, 120)); }
   if (!cut || !plausible(requested, cut.end - cut.start)) {
     if (cut) console.warn(`clean: alignment cut implausible ${(cut.end - cut.start).toFixed(2)}s`);
     cut = loudnessCut(w.x, w.rate, spoken, requested);
@@ -151,4 +150,4 @@ async function cleanSpeech(buf, requested, spoken, meta) {
   return { audio: writeWav(w.x, w.rate, cut.start, cut.end), method: cut.method, seconds: +(cut.end - cut.start).toFixed(2), loss: cut.loss };
 }
 
-module.exports = { cleanSpeech, syllables, parseWav };
+module.exports = { cleanSpeech, cutFromWords, writeWav, syllables, parseWav };
