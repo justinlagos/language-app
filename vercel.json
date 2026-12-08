@@ -57,5 +57,10 @@
       "destination": "/",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/tts.js": {
+      "maxDuration": 30
+    }
+  }
 }

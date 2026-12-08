@@ -75,34 +75,9 @@ const elevenlabs = {
 // Indigenius AI (https://docs.indigenius.ai). Native Igbo and Yoruba voices through Create Studio.
 // Off unless INDIGENIUS_API_KEY is set and INDIGENIUS_TTS is "on" (first choice for Igbo and Yoruba)
 // or "test" (only when a request asks for it with &p=indigenius). Switched on 8 Dec 2026 for internal
-// testing, before any learners. Most clips currently end with a spoken line crediting Indigenius AI;
-// when that is removed, raise CONTENT_VERSION in src/speech/voice.js so cached clips are replaced.
-// Indigenius clips start with up to 3 seconds of silence. Cut it to 80 ms before the first sound.
-// 16-bit PCM WAV only; anything else is returned unchanged.
-function trimLeadingSilence(buf) {
-  try {
-    if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WAVE') return buf;
-    let p = 12, fmt = null, off = -1, len = 0;
-    while (p + 8 <= buf.length) {
-      const id = buf.toString('ascii', p, p + 4), size = buf.readUInt32LE(p + 4);
-      if (id === 'fmt ') fmt = { ch: buf.readUInt16LE(p + 10), rate: buf.readUInt32LE(p + 12), bits: buf.readUInt16LE(p + 22) };
-      if (id === 'data') { off = p + 8; len = Math.min(size, buf.length - off); break; }
-      p += 8 + size + (size % 2);
-    }
-    if (!fmt || fmt.bits !== 16 || off < 0) return buf;
-    const frame = 2 * fmt.ch, n = Math.floor(len / frame);
-    let first = 0;
-    for (let i = 0; i < n; i++) if (Math.abs(buf.readInt16LE(off + i * frame)) > 700) { first = i; break; }
-    const start = Math.max(0, first - Math.round(fmt.rate * 0.08));
-    if (start < fmt.rate * 0.15) return buf;
-    const body = buf.subarray(off + start * frame, off + n * frame);
-    const h = Buffer.alloc(44);
-    h.write('RIFF', 0); h.writeUInt32LE(36 + body.length, 4); h.write('WAVE', 8); h.write('fmt ', 12);
-    h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(fmt.ch, 22); h.writeUInt32LE(fmt.rate, 24);
-    h.writeUInt32LE(fmt.rate * frame, 28); h.writeUInt16LE(frame, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(body.length, 40);
-    return Buffer.concat([h, body]);
-  } catch (e) { return buf; }
-}
+// testing, before any learners. Most clips end with a spoken line crediting Indigenius AI; clean.js
+// cuts it off, with the leading silence, before the clip is served.
+const { cleanSpeech } = require('./clean');
 
 const INDIGENIUS_VOICES = { ig: { f1: 'Igbo Female', m1: 'Igbo Male' }, yo: { f1: 'Yoruba Female', m1: 'Yoruba Male' } };
 const INDIGENIUS_LANG = { ig: ['Igbo', 'ibo'], yo: ['Yoruba', 'yor'] };
@@ -134,10 +109,14 @@ const indigenius = {
       if (!file) return { ok: false, error: 'provider_failed' };
       const a = await fetch(file, { headers: { 'user-agent': 'language-app/1.0' } });
       if (!a.ok) return { ok: false, error: 'provider_failed' };
-      return { ok: true, audio: trimLeadingSilence(Buffer.from(await a.arrayBuffer())), mime: 'audio/wav', model: 'indigenius_voice_native', voiceId: voice, fallbackVoice: false, cache: 'week' };
+      // Keep only the requested words: drop the leading silence and the spoken credit Indigenius adds.
+      const clean = await cleanSpeech(Buffer.from(await a.arrayBuffer()), clip.text, d.data.content);
+      if (!clean) { console.warn(`indigenius clip not clean enough: ${clip.text}`); return { ok: false, error: 'unclean' }; }
+      console.info(`indigenius ok clean=${clean.method} ${clean.seconds}s`);
+      return { ok: true, audio: clean.audio, mime: 'audio/wav', model: 'indigenius_voice_native', voiceId: voice, fallbackVoice: false, cache: 'week', clean: clean.method };
     } catch (e) { return { ok: false, error: 'provider_failed' }; }
   }
 };
 
 // Order matters: Indigenius is first for Igbo and Yoruba once switched on.
-module.exports = { providers: [indigenius, elevenlabs], elevenlabs, indigenius, trimLeadingSilence };
+module.exports = { providers: [indigenius, elevenlabs], elevenlabs, indigenius };

@@ -20,7 +20,8 @@ module.exports = async (req, res) => {
       res.setHeader('X-Audio-Provider', p.id);
       res.setHeader('X-Audio-Fallback-Voice', out.fallbackVoice ? '1' : '0');
       res.setHeader('X-Audio-Model', out.model || '');
-      res.setHeader('Access-Control-Expose-Headers', 'X-Audio-Status, X-Audio-Provider, X-Audio-Fallback-Voice, X-Audio-Model');
+      if (out.clean) res.setHeader('X-Audio-Clean', out.clean);
+      res.setHeader('Access-Control-Expose-Headers', 'X-Audio-Status, X-Audio-Provider, X-Audio-Fallback-Voice, X-Audio-Model, X-Audio-Clean');
       // Stand-in voices are cached briefly, so the intended voice takes over once the plan allows it.
       // Indigenius clips are cached for a week: each generation costs credits, and the clips will change.
       res.setHeader('Cache-Control', out.fallbackVoice ? 'public, max-age=3600, s-maxage=21600' : out.cache === 'week' ? 'public, max-age=86400, s-maxage=604800' : 'public, max-age=86400, s-maxage=31536000, immutable');
