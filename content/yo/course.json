@@ -1,0 +1,773 @@
+{
+ "id": "yo-core",
+ "language": "yo",
+ "title": "Learn Yoruba",
+ "subtitle": "From understanding to conversation.",
+ "levels": [
+  {
+   "id": "foundation",
+   "name": "Foundation",
+   "focus": "Sounds, greetings, essential words and expressions",
+   "outcomes": [
+    "Greet people at any time of day, with respect for elders",
+    "Introduce yourself and ask someone's name",
+    "Say where you live",
+    "Use please, thank you and sorry",
+    "Hear the dotted letters and tell the three tones apart"
+   ],
+   "units": [
+    "u1",
+    "u2",
+    "u3",
+    "u4"
+   ]
+  },
+  {
+   "id": "beginner",
+   "name": "Beginner",
+   "focus": "Simple sentences, questions, numbers and everyday vocabulary",
+   "outcomes": [
+    "Ask and answer simple questions about yourself and others",
+    "Count and use numbers in prices and times",
+    "Talk about family members",
+    "Make simple requests at home and in shops"
+   ],
+   "units": []
+  },
+  {
+   "id": "elementary",
+   "name": "Elementary",
+   "focus": "Sentence construction, grammar and familiar conversations",
+   "outcomes": [
+    "Describe daily routines",
+    "Talk about past events in simple terms",
+    "Hold a short conversation on familiar topics"
+   ],
+   "units": []
+  },
+  {
+   "id": "intermediate",
+   "name": "Intermediate",
+   "focus": "Listening comprehension and spontaneous responses",
+   "outcomes": [
+    "Follow everyday speech at natural speed",
+    "Respond without preparation in familiar situations"
+   ],
+   "units": []
+  },
+  {
+   "id": "upper",
+   "name": "Upper intermediate",
+   "focus": "Extended conversations and natural expression",
+   "outcomes": [
+    "Take part in longer conversations",
+    "Express opinions and reasons"
+   ],
+   "units": []
+  },
+  {
+   "id": "advanced",
+   "name": "Advanced",
+   "focus": "Fluency, idiomatic expressions, dialects and cultural context",
+   "outcomes": [
+    "Understand proverbs and idiom in context",
+    "Recognise major dialect differences"
+   ],
+   "units": []
+  }
+ ],
+ "units": [
+  {
+   "id": "u1",
+   "level": "foundation",
+   "n": 1,
+   "title": "Greetings and introductions",
+   "subtitle": "Hello, how are you, who you are",
+   "objectives": [
+    "Greet and respond at any time of day",
+    "Show respect with ẹ when greeting elders",
+    "Say your name and ask theirs",
+    "Say where you live",
+    "Use please, sorry and thank you"
+   ],
+   "prerequisites": [],
+   "grammar": [
+    "g_respect",
+    "g_ni",
+    "g_questions",
+    "g_possessive",
+    "g_progressive",
+    "g_dotted",
+    "g_tone"
+   ],
+   "lessons": [
+    "u1l1",
+    "u1l2",
+    "u1l3",
+    "u1l4",
+    "u1l5",
+    "u1l6",
+    "u1l7",
+    "u1l8",
+    "u1cp"
+   ]
+  },
+  {
+   "id": "u2",
+   "level": "foundation",
+   "n": 2,
+   "title": "Everyday expressions",
+   "subtitle": "Wants, needs and questions",
+   "objectives": [
+    "Say what you want and don't want",
+    "Ask someone what they want",
+    "Ask for things politely"
+   ],
+   "prerequisites": [
+    "u1"
+   ],
+   "grammar": [],
+   "lessons": [],
+   "status": "in-preparation"
+  },
+  {
+   "id": "u3",
+   "level": "foundation",
+   "n": 3,
+   "title": "Family and people",
+   "subtitle": "Mother, father, siblings, elders",
+   "objectives": [
+    "Name close family members",
+    "Say who someone is",
+    "Greet elders respectfully"
+   ],
+   "prerequisites": [
+    "u2"
+   ],
+   "grammar": [],
+   "lessons": [],
+   "status": "in-preparation"
+  },
+  {
+   "id": "u4",
+   "level": "foundation",
+   "n": 4,
+   "title": "Numbers and time",
+   "subtitle": "Counting, prices, days",
+   "objectives": [
+    "Count from one to twenty",
+    "Ask and say prices",
+    "Name the days of the week"
+   ],
+   "prerequisites": [
+    "u3"
+   ],
+   "grammar": [],
+   "lessons": [],
+   "status": "in-preparation"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "u1l1",
+   "unit": "u1",
+   "n": 1,
+   "title": "Hello and thank you",
+   "objective": "Greet someone, welcome them and thank them.",
+   "canDo": "I can say hello, welcome someone and say thank you.",
+   "items": [
+    "bawo_ni",
+    "e_kaabo",
+    "e_se",
+    "o_se",
+    "beeni",
+    "rara"
+   ],
+   "grammar": "g_respect",
+   "type": [
+    "e_se",
+    "rara"
+   ],
+   "extra": [
+    {
+     "type": "situation",
+     "id": "s1",
+     "prompt": "A guest arrives at your door. What do you say?",
+     "options": [
+      "e_kaabo",
+      "e_se",
+      "rara"
+     ],
+     "answer": "e_kaabo",
+     "explain": "Ẹ káàbọ̀ welcomes someone who has arrived."
+    },
+    {
+     "type": "situation",
+     "id": "s2",
+     "prompt": "Your grandmother gives you a gift.",
+     "options": [
+      "e_se",
+      "o_se",
+      "bawo_ni"
+     ],
+     "answer": "e_se",
+     "explain": "Use Ẹ ṣé with an elder. O ṣé is for a friend."
+    }
+   ],
+   "speak": [
+    "bawo_ni",
+    "e_se"
+   ]
+  },
+  {
+   "id": "u1l2",
+   "unit": "u1",
+   "n": 2,
+   "title": "How are you?",
+   "objective": "Ask how someone is and say how you are.",
+   "canDo": "I can ask how someone is and answer.",
+   "items": [
+    "se_daadaa_ni",
+    "daadaa_ni",
+    "se_alaafia_ni",
+    "alaafia_ni",
+    "a_dupe",
+    "daadaa_ni_e_se"
+   ],
+   "review": [
+    "e_se",
+    "bawo_ni"
+   ],
+   "grammar": "g_ni",
+   "build": [
+    "daadaa_ni_e_se",
+    "se_alaafia_ni"
+   ],
+   "type": [
+    "daadaa_ni",
+    "alaafia_ni"
+   ],
+   "gap": [
+    {
+     "item": "daadaa_ni_e_se",
+     "word": 3
+    }
+   ],
+   "qa": [
+    {
+     "q": "bawo_ni",
+     "a": [
+      "daadaa_ni"
+     ]
+    },
+    {
+     "q": "se_alaafia_ni",
+     "a": [
+      "alaafia_ni",
+      "a_dupe"
+     ]
+    }
+   ],
+   "extra": [
+    {
+     "type": "comprehension",
+     "id": "c1",
+     "lines": [
+      {
+       "v": "m1",
+       "yo": "Báwo ni? Ṣé dáadáa ni?",
+       "en": "Hello. Are you well?"
+      },
+      {
+       "v": "f1",
+       "yo": "Dáadáa ni, ẹ ṣé.",
+       "en": "I'm fine, thank you."
+      }
+     ],
+     "q": "How is the second speaker?",
+     "options": [
+      "Fine",
+      "Tired",
+      "Hungry"
+     ],
+     "answer": 0
+    },
+    {
+     "type": "grammar",
+     "id": "gr1",
+     "prompt": "Which one means: I'm fine?",
+     "options": [
+      "Dáadáa ni",
+      "Ṣé dáadáa ni?",
+      "Ẹ ṣé"
+     ],
+     "answer": 0,
+     "explain": "Ṣé at the start turns it into a question."
+    }
+   ],
+   "speak": [
+    "daadaa_ni_e_se",
+    "se_daadaa_ni"
+   ]
+  },
+  {
+   "id": "u1l3",
+   "unit": "u1",
+   "n": 3,
+   "title": "Morning, afternoon, evening",
+   "objective": "Greet people for the time of day and say goodbye.",
+   "canDo": "I can greet people at any time of day and say goodbye.",
+   "items": [
+    "e_kaaaro",
+    "e_kaasan",
+    "e_ku_irole",
+    "o_daaaro",
+    "o_dabo",
+    "se_o_sun_daadaa",
+    "mo_sun_daadaa"
+   ],
+   "build": [
+    "beeni_mo_sun_daadaa"
+   ],
+   "type": [
+    "o_dabo"
+   ],
+   "extra": [
+    {
+     "type": "situation",
+     "id": "s1",
+     "prompt": "It is 8 in the morning. Greet your grandfather.",
+     "options": [
+      "e_kaaaro",
+      "e_ku_irole",
+      "e_kaasan"
+     ],
+     "answer": "e_kaaaro",
+     "explain": "Ẹ káàárọ̀ is good morning. The Ẹ shows respect."
+    },
+    {
+     "type": "situation",
+     "id": "s2",
+     "prompt": "It is 7 in the evening. You arrive at your aunt's house.",
+     "options": [
+      "e_kaasan",
+      "e_ku_irole",
+      "e_kaaaro"
+     ],
+     "answer": "e_ku_irole",
+     "explain": "Ẹ kú ìrọ̀lẹ́ is good evening."
+    },
+    {
+     "type": "comprehension",
+     "id": "c1",
+     "lines": [
+      {
+       "v": "f1",
+       "yo": "Ẹ káàsán!",
+       "en": "Good afternoon!"
+      },
+      {
+       "v": "m1",
+       "yo": "Ẹ káàsán. Ṣé dáadáa ni?",
+       "en": "Good afternoon. Are you well?"
+      },
+      {
+       "v": "f1",
+       "yo": "Dáadáa ni. Ó dàbọ̀!",
+       "en": "Fine. Goodbye!"
+      }
+     ],
+     "q": "When does this conversation happen?",
+     "options": [
+      "In the morning",
+      "In the afternoon",
+      "In the evening"
+     ],
+     "answer": 1
+    }
+   ],
+   "speak": [
+    "e_kaaaro",
+    "o_dabo"
+   ]
+  },
+  {
+   "id": "u1l4",
+   "unit": "u1",
+   "n": 4,
+   "title": "Sounds of Yoruba",
+   "objective": "Hear and say the dotted letters, and hear how tone changes meaning.",
+   "canDo": "I can hear e and ẹ, o and ọ, s and ṣ, and tell the three tones apart.",
+   "items": [
+    "ewe",
+    "eja",
+    "owo",
+    "omo",
+    "ose",
+    "oko_husband",
+    "oko_vehicle",
+    "oko_hoe",
+    "oko_spear"
+   ],
+   "grammar": "g_dotted",
+   "grammar2": "g_tone",
+   "mode": "sounds",
+   "extra": [
+    {
+     "type": "tone",
+     "id": "t1",
+     "pair": [
+      "oko_vehicle",
+      "oko_hoe"
+     ],
+     "ask": "oko_hoe"
+    },
+    {
+     "type": "tone",
+     "id": "t2",
+     "pair": [
+      "oko_husband",
+      "oko_spear"
+     ],
+     "ask": "oko_husband"
+    },
+    {
+     "type": "tone",
+     "id": "t3",
+     "pair": [
+      "oko_vehicle",
+      "oko_spear"
+     ],
+     "ask": "oko_spear"
+    },
+    {
+     "type": "letter",
+     "id": "v1",
+     "item": "eja",
+     "options": [
+      "e",
+      "ẹ"
+     ],
+     "answer": "ẹ",
+     "position": 0
+    },
+    {
+     "type": "letter",
+     "id": "v2",
+     "item": "ewe",
+     "options": [
+      "e",
+      "ẹ"
+     ],
+     "answer": "e",
+     "position": 0
+    },
+    {
+     "type": "letter",
+     "id": "v3",
+     "item": "omo",
+     "options": [
+      "o",
+      "ọ"
+     ],
+     "answer": "ọ",
+     "position": 0
+    },
+    {
+     "type": "letter",
+     "id": "v4",
+     "item": "ose",
+     "options": [
+      "s",
+      "ṣ"
+     ],
+     "answer": "ṣ",
+     "position": 1
+    }
+   ]
+  },
+  {
+   "id": "u1l5",
+   "unit": "u1",
+   "n": 5,
+   "title": "Your name",
+   "objective": "Say your name and ask someone theirs.",
+   "canDo": "I can say my name and ask someone's name.",
+   "items": [
+    "oruko",
+    "oruko_mi",
+    "oruko_re",
+    "ki_ni_oruko_re",
+    "oruko_mi_ni_ade",
+    "inu_mi_dun"
+   ],
+   "review": [
+    "bawo_ni",
+    "daadaa_ni"
+   ],
+   "grammar": "g_possessive",
+   "build": [
+    "oruko_mi_ni_tolu",
+    "ki_ni_oruko_re",
+    "inu_mi_dun"
+   ],
+   "type": [
+    "oruko_mi",
+    "ki_ni_oruko_re"
+   ],
+   "gap": [
+    {
+     "item": "ki_ni_oruko_re",
+     "word": 2
+    }
+   ],
+   "qa": [
+    {
+     "q": "ki_ni_oruko_re",
+     "a": [
+      "oruko_mi_ni_ade"
+     ],
+     "personal": "name"
+    }
+   ],
+   "extra": [
+    {
+     "type": "fix",
+     "id": "f1",
+     "words": [
+      "Mi",
+      "orúkọ",
+      "ni",
+      "Adé"
+     ],
+     "wrong": 0,
+     "correct": "Orúkọ mi ni Adé",
+     "explain": "mi (my) comes after the noun: orúkọ mi, not mi orúkọ."
+    },
+    {
+     "type": "grammar",
+     "id": "gr1",
+     "prompt": "How do you say: your name?",
+     "options": [
+      "orúkọ rẹ",
+      "rẹ orúkọ",
+      "orúkọ mi"
+     ],
+     "answer": 0,
+     "explain": "rẹ (your) follows the noun. orúkọ mi is my name."
+    }
+   ],
+   "speak": [
+    "ki_ni_oruko_re",
+    "inu_mi_dun"
+   ],
+   "personal": {
+    "item": "oruko_mi_ni_ade",
+    "slot": "name"
+   }
+  },
+  {
+   "id": "u1l6",
+   "unit": "u1",
+   "n": 6,
+   "title": "Where you live",
+   "objective": "Ask where someone lives and say where you live.",
+   "canDo": "I can ask where someone lives and say where I live.",
+   "items": [
+    "ni",
+    "nibo_ni_o_n_gbe",
+    "mo_n_gbe_ni_london",
+    "mo_n_gbe_ni_eko",
+    "mo_wa_lati_ibadan"
+   ],
+   "review": [
+    "ki_ni_oruko_re",
+    "oruko_mi_ni_ade"
+   ],
+   "grammar": "g_progressive",
+   "build": [
+    "nibo_ni_o_n_gbe",
+    "mo_n_gbe_ni_eko"
+   ],
+   "type": [
+    "nibo_ni_o_n_gbe"
+   ],
+   "gap": [
+    {
+     "item": "mo_n_gbe_ni_london",
+     "word": 2
+    }
+   ],
+   "qa": [
+    {
+     "q": "nibo_ni_o_n_gbe",
+     "a": [
+      "mo_n_gbe_ni_london"
+     ],
+     "personal": "place"
+    }
+   ],
+   "extra": [
+    {
+     "type": "grammar",
+     "id": "gr1",
+     "prompt": "Which word shows it is ongoing? Mo ___ gbé ní Èkó (I live in Lagos)",
+     "options": [
+      "ń",
+      "ni",
+      "mi"
+     ],
+     "answer": 0,
+     "explain": "ń before the verb marks something ongoing or habitual."
+    },
+    {
+     "type": "comprehension",
+     "id": "c1",
+     "lines": [
+      {
+       "v": "f1",
+       "yo": "Níbo ni o ń gbé?",
+       "en": "Where do you live?"
+      },
+      {
+       "v": "m1",
+       "yo": "Mo ń gbé ní Èkó.",
+       "en": "I live in Lagos."
+      }
+     ],
+     "q": "Where does the second speaker live?",
+     "options": [
+      "London",
+      "Lagos",
+      "Ibadan"
+     ],
+     "answer": 1
+    }
+   ],
+   "speak": [
+    "nibo_ni_o_n_gbe"
+   ],
+   "personal": {
+    "item": "mo_n_gbe_ni_london",
+    "slot": "place"
+   }
+  },
+  {
+   "id": "u1l7",
+   "unit": "u1",
+   "n": 7,
+   "title": "Please, sorry and I understand",
+   "objective": "Be polite, apologise, and say whether you understand.",
+   "canDo": "I can say please and sorry, reply with no problem, and say if I understand.",
+   "items": [
+    "e_joo",
+    "e_ma_binu",
+    "ko_si_isoro",
+    "o_ye_mi",
+    "ko_ye_mi"
+   ],
+   "review": [
+    "e_se",
+    "o_dabo"
+   ],
+   "build": [
+    "ko_si_isoro",
+    "ko_ye_mi"
+   ],
+   "type": [
+    "e_joo",
+    "o_ye_mi"
+   ],
+   "qa": [
+    {
+     "q": "e_ma_binu",
+     "a": [
+      "ko_si_isoro"
+     ]
+    }
+   ],
+   "extra": [
+    {
+     "type": "situation",
+     "id": "s1",
+     "prompt": "Someone speaks fast and you can't follow.",
+     "options": [
+      "ko_ye_mi",
+      "o_ye_mi",
+      "e_kaabo"
+     ],
+     "answer": "ko_ye_mi",
+     "explain": "Kò yé mi means I don’t understand. Kò makes it negative."
+    },
+    {
+     "type": "situation",
+     "id": "s2",
+     "prompt": "You bump into an elder by accident.",
+     "options": [
+      "e_ma_binu",
+      "e_se",
+      "ko_si_isoro"
+     ],
+     "answer": "e_ma_binu",
+     "explain": "Ẹ má bínú asks them not to be upset. The Ẹ shows respect."
+    }
+   ],
+   "speak": [
+    "e_ma_binu",
+    "ko_ye_mi"
+   ]
+  },
+  {
+   "id": "u1l8",
+   "unit": "u1",
+   "n": 8,
+   "title": "Meeting someone",
+   "objective": "Hold a first conversation: greet, ask names, say where you live, say goodbye.",
+   "canDo": "I can have a short first conversation with someone.",
+   "items": [],
+   "review": [
+    "bawo_ni",
+    "ki_ni_oruko_re",
+    "oruko_mi_ni_ade",
+    "nibo_ni_o_n_gbe",
+    "mo_n_gbe_ni_london",
+    "inu_mi_dun"
+   ],
+   "mode": "conversation",
+   "conversation": "meeting-someone"
+  },
+  {
+   "id": "u1cp",
+   "unit": "u1",
+   "n": 9,
+   "title": "Unit check",
+   "objective": "Show what you can do from this unit, without help.",
+   "canDo": "I have shown I can greet, introduce myself and be polite in Yoruba.",
+   "items": [],
+   "mode": "checkpoint",
+   "check": {
+    "listen": [
+     "se_daadaa_ni",
+     "nibo_ni_o_n_gbe",
+     "o_dabo",
+     "ko_si_isoro"
+    ],
+    "type": [
+     "e_se",
+     "daadaa_ni",
+     "ki_ni_oruko_re"
+    ],
+    "build": [
+     "daadaa_ni_e_se",
+     "mo_n_gbe_ni_eko"
+    ],
+    "speak": [
+     "e_kaaaro",
+     "e_ma_binu",
+     "ki_ni_oruko_re"
+    ]
+   },
+   "pass": 0.7
+  }
+ ]
+}

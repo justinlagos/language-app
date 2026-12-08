@@ -3,7 +3,7 @@
 import { recordings } from './registry.js';
 import { contour } from './pitch.js';
 
-export const CONTENT_VERSION = '2';
+export const CONTENT_VERSION = '3';
 const cache = new Map();
 let current = null;
 let currentEnv = null;
@@ -121,6 +121,7 @@ export async function speak(id, { rate = 1, speaker } = {}) {
     a.onended = () => finish(true);
     a.onerror = () => finish(false);
     a.onpause = () => { if (!a.ended) finish(true); };
+    a.onloadedmetadata = () => emit({ type: 'duration', speaker, id, duration: a.duration / rate });
     emit({ type: 'start', speaker, id });
     a.play().catch(() => finish(false));
   });

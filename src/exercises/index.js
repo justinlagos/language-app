@@ -1,24 +1,32 @@
-// Exercise engine. Every exercise: renders a body and a footer, records evidence through the
-// learner model, and calls onDone({ item, skill, ok }) when the learner moves on.
+// Exercise engine. Every exercise renders a body and a footer, records evidence through the learner
+// model, and calls onDone({ item, skill, ok }) when the learner moves on. One task per screen, one
+// main button, always in the same place. Results appear in a sheet that rises from the bottom.
 import { html, useState, useEffect, useRef, Fragment } from '../core/html.js';
 import { Icon } from '../ui/icons.js';
-import { Button, Phrase, Play, Speed, Mic, MyVoice, Feedback, RateSelf, Keys, ContentTag, VoiceMissing, useClip } from '../ui/components.js';
-import { item, clip, grammar as getGrammar, personal, C } from '../engine/content.js';
-import { checkWritten, REASON_TEXT, words } from '../engine/check.js';
+import { Button, Phrase, Play, Speed, Mic, MyVoice, Feedback, RateSelf, Keys, VoiceMissing, useClip, LANG } from '../ui/components.js';
+import { item, clip, grammar as getGrammar, personal, pack, C } from '../engine/content.js';
+import { checkWritten, reasonText, words } from '../engine/check.js';
 import { record, recordSpeech, expose } from '../engine/learner.js';
+import { TONE_WORD } from '../engine/tones.js';
 import { speak, stop as stopVoice } from '../speech/voice.js';
 
-const Body = ({ label, title, children }) => html`<div class="player-body"><div class="ex">
-  ${label || title ? html`<div class="ex-head">${label ? html`<p class="eyebrow accent">${label}</p>` : null}${title ? html`<h2 class="ex-title">${title}</h2>` : null}</div>` : null}
-  ${children}</div></div>`;
-const Foot = ({ children }) => html`<div class="player-foot"><div class="player-foot-in">${children}</div></div>`;
+const Body = ({ ask, sub, children }) => html`<div class="player-body">
+  ${ask ? html`<h1 class="ask">${ask}</h1>` : null}${sub ? html`<p class="ask-sub">${sub}</p>` : null}${children}</div>`;
+const Foot = ({ children, sheet }) => html`<div class=${'player-foot' + (sheet ? ' has-sheet' : '')}><div class="player-foot-in">${children}</div></div>`;
 
 function useEnter(fn, on) {
-  useEffect(() => { if (!on) return; const k = (e) => { if (e.key === 'Enter' && !(e.target && e.target.tagName === 'INPUT')) { e.preventDefault(); fn(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [on, fn]);
+  useEffect(() => { if (!on) return; const k = (e) => { if (e.key === 'Enter' && !(e.target && /INPUT|BUTTON|A/.test(e.target.tagName))) { e.preventDefault(); fn(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [on, fn]);
 }
 function useInstruction(key, young) { useEffect(() => { if (young && key) { const t = setTimeout(() => speak(clip.say(key)), 200); return () => { clearTimeout(t); stopVoice(); }; } }, [key]); }
 
-function Continue({ onClick, label = 'Continue', disabled }) { useEnter(onClick, !disabled); return html`<${Button} full size="l" onClick=${onClick} disabled=${disabled} iconRight="next">${label}<//>`; }
+function Continue({ onClick, label = 'Continue', disabled }) { useEnter(onClick, !disabled); return html`<${Button} full size="l" onClick=${onClick} disabled=${disabled}>${label}<//>`; }
+
+// The result sheet: says what happened in words, with an icon and colour, then one way forward.
+function Sheet({ tone, title, children, onContinue, label = 'Continue' }) {
+  return html`<${Foot} sheet><div class=${'sheet ' + tone}><${Feedback} tone=${tone} title=${title}>${children}<//><${Continue} onClick=${onContinue} label=${label}/></div><//>`;
+}
+const T = (s) => html`<p class="ph-m" lang=${LANG()}>${s}</p>`;
+const tone3 = (ok) => (ok === true ? 'ok' : ok === 'close' ? 'close' : 'wrong');
 
 function Choices({ options, onPick, state, render, igStyle, young }) {
   useEffect(() => {
@@ -27,10 +35,25 @@ function Choices({ options, onPick, state, render, igStyle, young }) {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   }, [state.picked, options]);
   return html`<div class="choices" role="group">${options.map((o, i) => {
-    const cls = state.picked === null ? '' : i === state.answer ? ' right' : i === state.picked ? ' wrong' : '';
-    return html`<button class=${'choice' + cls + (igStyle ? ' ig-choice' : '')} disabled=${state.picked !== null} onClick=${() => onPick(i)} lang=${igStyle ? 'ig' : undefined}>
-      ${young ? null : html`<span class="k" aria-hidden="true">${i + 1}</span>`}${render ? render(o, i) : o}</button>`;
+    const res = state.picked === null ? '' : i === state.answer ? ' right' : i === state.picked ? ' wrong' : ' dim';
+    return html`<button class=${'choice' + res + (igStyle ? ' ig-choice' : '')} disabled=${state.picked !== null} onClick=${() => onPick(i)} lang=${igStyle ? LANG() : undefined}>
+      ${young ? null : html`<span class="k" aria-hidden="true">${i + 1}</span>`}<span class="grow">${render ? render(o, i) : o}</span>
+      ${res === ' right' ? html`<span class="ck"><${Icon} name="check" size=${20}/></span>` : res === ' wrong' ? html`<span class="ck"><${Icon} name="close" size=${20}/></span>` : null}</button>`;
   })}</div>`;
+}
+
+// Inserts at the cursor. Tone keys add a combining mark, which is then composed with the letter.
+function useTyping() {
+  const [val, setVal] = useState('');
+  const inp = useRef(null);
+  const insert = (k) => {
+    const el = inp.current; if (!el) { setVal((val + k).normalize('NFC')); return; }
+    const a = el.selectionStart ?? val.length, b = el.selectionEnd ?? val.length;
+    const head = (val.slice(0, a) + k).normalize('NFC');
+    setVal(head + val.slice(b));
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(head.length, head.length); });
+  };
+  return { val, setVal: (v) => setVal(v.normalize('NFC')), inp, insert };
 }
 
 // ---------- Listen and repeat ----------
@@ -43,23 +66,21 @@ function Intro({ act, learner, young, onDone }) {
   useInstruction('listen_repeat', young);
   const finish = (rating) => { recordSpeech(learner.id, { item: act.item, modelFirst: true, rating: young ? null : rating, ctx: 'intro' }); onDone({ item: act.item, skill: 'speak' }); };
   return html`<${Fragment}>
-    <${Body} label=${act.tone ? 'Hear the tone' : 'Listen and repeat'}>
-      <${Phrase} id=${act.item} size="xl" center lit/>
-      ${it.syllables ? html`<div class="syllables" aria-label="Syllables and tones">${it.syllables.map((s, i) => html`<span lang="ig">${s}<small>${({ H: 'high', L: 'low', D: 'step' })[it.tones[i]]}</small></span>`)}</div>` : null}
-      <div class="audio-row center-row"><${Play} clip=${c} big rate=${rate} autoplay=${!young} label="Play"/>${!young ? html`<${Speed} rate=${rate} onChange=${setRate}/>` : null}</div>
+    <${Body} ask=${act.tone ? 'Listen to the tone' : young ? null : 'Listen, then say it'}>
+      <${Phrase} id=${act.item} size=${it.type === 'word' && [...(it.toneMarked || it.ig)].length <= 8 ? 'xxl' : 'xl'} center lit=${!young} clipId=${c}/>
+      <div class="listen-row"><${Play} clip=${c} big rate=${rate} autoplay=${!young} label="Play"/>${!young ? html`<${Speed} rate=${rate} onChange=${setRate}/>` : null}</div>
       <${VoiceMissing} clip=${c}/>
-      ${it.note && !young ? html`<p class="small" style="text-align:center">${it.note}</p>` : null}
-      <div class="status-line" style="justify-content:center"><${ContentTag} id=${act.item}/>${it.source ? html`<span class="tag">Tones: cited source</span>` : null}</div>
-      <hr class="rule"/>
-      ${!rec ? html`<div class="stack-s" style="align-items:center"><p class="eyebrow">Your turn</p><${Mic} young=${young} label="Tap and say it" onResult=${setRec}/></div>`
-        : html`<div class="stack" style="align-items:center">
-          ${rec.spoke ? null : html`<p class="small">No voice was picked up. Try again, a little closer to the microphone.</p>`}
-          <div class="row center-row"><${MyVoice} url=${rec.url}/><${Button} kind="ghost" size="s" icon="replay" onClick=${() => speak(c, { rate })}>Hear it again<//><${Button} kind="text" onClick=${() => setRec(null)}>Record again<//></div></div>`}
+      ${it.note && !young ? html`<p class="t-small center-text">${it.note}</p>` : null}
+      <div class="divider"></div>
+      ${!rec ? html`<${Mic} young=${young} label="Tap and say it" onResult=${setRec}/>`
+        : html`<div class="stage">
+          ${rec.spoke ? null : html`<p class="t-small">No voice was picked up. Try again a little closer to the microphone.</p>`}
+          <div class="rowc"><${MyVoice} url=${rec.url}/><${Button} kind="ghost" size="s" icon="replay" onClick=${() => speak(c, { rate })}>Hear it again<//><${Button} kind="text" size="s" onClick=${() => setRec(null)}>Record again<//></div></div>`}
     <//>
     <${Foot}>
-      ${young ? html`<${Continue} onClick=${() => finish(null)} label=${rec ? 'Next' : 'Next'}/>`
+      ${young ? html`<${Continue} onClick=${() => finish(null)} label="Next"/>`
         : rec && rec.spoke ? html`<${RateSelf} onRate=${finish}/>`
-        : html`<${Button} kind="text" onClick=${() => { onDone({ item: act.item, skill: 'expose' }); }}>${rec ? 'Continue without rating' : "I can't speak right now"}<//>`}
+        : html`<${Button} kind="text" full onClick=${() => onDone({ item: act.item, skill: 'expose' })}>${rec ? 'Continue without rating' : "I can't speak right now"}<//>`}
     <//>
   <//>`;
 }
@@ -79,16 +100,15 @@ function Listen({ act, learner, young, onDone }) {
     record(learner.id, { item: act.item, skill: noVoice ? 'read' : 'listen', ok, ctx: act.review ? 'review' : act.check ? 'check' : 'lesson' });
     if (young && ok) speak(clip.say('well_done'));
   };
+  const ok = s.picked === s.answer;
   return html`<${Fragment}>
-    <${Body} label=${act.review ? 'Review' : 'Listen'} title="What does this mean?">
-      ${noVoice ? html`<div class="stack-s"><${Phrase} id=${act.item} size="l" showEn=${false}/><p class="small">${st.reason} Showing the words instead. This counts as reading, not listening.</p></div>`
-        : html`<div class="audio-row center-row" style="padding:12px 0"><${Play} clip=${c} big rate=${rate} autoplay label="Play"/>${act.rateChoice || !young ? html`<${Speed} rate=${rate} onChange=${setRate}/>` : null}</div>`}
+    <${Body} ask="What does this mean?">
+      ${noVoice ? html`<${Phrase} id=${act.item} size="xl" center showEn=${false}/><p class="t-small center-text">${st.reason} The words are shown instead, so this counts as reading.</p>`
+        : html`<div class="stage"><div class="listen-row"><${Play} clip=${c} big rate=${rate} autoplay label="Play"/>${act.rateChoice || !young ? html`<${Speed} rate=${rate} onChange=${setRate}/>` : null}</div></div>`}
       <${Choices} options=${act.options} state=${s} onPick=${pick} young=${young}/>
     <//>
-    <${Foot}>
-      ${s.picked !== null ? html`<${Feedback} tone=${s.picked === s.answer ? 'ok' : 'wrong'} title=${s.picked === s.answer ? 'Right' : 'Not quite'}><${Phrase} id=${act.item} size="m"/><//>
-        <${Continue} onClick=${() => onDone({ item: act.item, skill: 'listen', ok: s.picked === s.answer })}/>` : html`<p class="small" style="text-align:center">${noVoice ? 'Choose the meaning.' : 'Play it as many times as you like.'}</p>`}
-    <//>
+    ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : 'Not quite'} onContinue=${() => onDone({ item: act.item, skill: 'listen', ok })}>${T(it.toneMarked || it.ig)}<p class="t-small">${it.en}</p><//>`
+      : html`<${Foot}><p class="t-small center-text">${noVoice ? 'Choose the meaning.' : 'Play it as often as you like.'}</p><//>`}
   <//>`;
 }
 
@@ -96,15 +116,15 @@ function Listen({ act, learner, young, onDone }) {
 function Read({ act, learner, onDone }) {
   const it = item(act.item);
   const [s, set] = useState({ picked: null, answer: act.options.indexOf(it.en) });
-  const pick = (i) => { set(Object.assign({}, s, { picked: i })); record(learner.id, { item: act.item, skill: 'read', ok: i === s.answer, ctx: 'lesson' }); };
+  const pick = (i) => { set(Object.assign({}, s, { picked: i })); record(learner.id, { item: act.item, skill: 'read', ok: i === s.answer, ctx: 'lesson' }); speak(clip.item(act.item)); };
+  const ok = s.picked === s.answer;
   return html`<${Fragment}>
-    <${Body} label="Read" title="What does this mean?">
-      <${Phrase} id=${act.item} size="xl" showEn=${false}/>
+    <${Body} ask="What does this mean?">
+      <${Phrase} id=${act.item} size="xl" center showEn=${false}/>
       <${Choices} options=${act.options} state=${s} onPick=${pick}/>
     <//>
-    <${Foot}>${s.picked !== null ? html`<${Feedback} tone=${s.picked === s.answer ? 'ok' : 'wrong'} title=${s.picked === s.answer ? 'Right' : `It means: ${it.en}`}>
-        <div class="row"><${Play} clip=${clip.item(act.item)} label="Hear it" kind="ghost" showStatus=${false}/></div><//>
-      <${Continue} onClick=${() => onDone({ item: act.item, skill: 'read', ok: s.picked === s.answer })}/>` : null}<//>
+    ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : `It means: ${it.en}`} onContinue=${() => onDone({ item: act.item, skill: 'read', ok })}>
+      <div class="example"><div class="grow">${T(it.toneMarked || it.ig)}</div><${Play} clip=${clip.item(act.item)} mini label="Hear it"/></div><//>` : null}
   <//>`;
 }
 
@@ -114,12 +134,12 @@ function Situation({ act, learner, young, onDone }) {
   const [s, set] = useState({ picked: null, answer: act.options.indexOf(act.answer) });
   useInstruction('which_greeting', young);
   const pick = (i) => { set(Object.assign({}, s, { picked: i })); record(learner.id, { item: act.answer, skill: 'read', ok: i === s.answer, ctx: 'situation' }); speak(clip.item(act.options[i])); };
+  const ok = s.picked === s.answer;
   return html`<${Fragment}>
-    <${Body} label="In context" title=${act.prompt}>
-      <${Choices} options=${opts} state=${s} onPick=${pick} igStyle young=${young} render=${(o) => html`${young && o.pic ? html`<span class="choice-pic"><${Icon} name=${o.pic} size=${26}/></span>` : null}<span>${o.ig}</span>`}/>
+    <${Body} ask=${act.prompt} sub=${young ? null : 'Choose what you would say.'}>
+      <${Choices} options=${opts} state=${s} onPick=${pick} igStyle young=${young} render=${(o) => html`<span style="display:flex;align-items:center;gap:12px">${young && o.pic ? html`<span class="choice-pic"><${Icon} name=${o.pic} size=${24}/></span>` : null}<span>${o.toneMarked || o.ig}</span></span>`}/>
     <//>
-    <${Foot}>${s.picked !== null ? html`<${Feedback} tone=${s.picked === s.answer ? 'ok' : 'wrong'} title=${s.picked === s.answer ? 'Right' : 'Better: ' + item(act.answer).ig}><p class="small">${act.explain}</p><//>
-      <${Continue} onClick=${() => onDone({ item: act.answer, skill: 'read', ok: s.picked === s.answer })}/>` : null}<//>
+    ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : 'Better: ' + (item(act.answer).toneMarked || item(act.answer).ig)} onContinue=${() => onDone({ item: act.answer, skill: 'read', ok })}><p class="t-small">${act.explain}</p><//>` : null}
   <//>`;
 }
 
@@ -140,25 +160,36 @@ function Build({ act, learner, onDone }) {
     speak(clip.item(act.item));
   };
   return html`<${Fragment}>
-    <${Body} label="Build the sentence" title=${'“' + it.en + '”'}>
-      <div class="answer-line" aria-label="Your sentence" aria-live="polite">${placed.map((i, k) => html`<button class="tile placed" onClick=${() => remove(k)} lang="ig">${act.tiles[i]}</button>`)}</div>
-      <div class="tiles">${act.tiles.map((t, i) => html`<button class=${'tile' + (placed.includes(i) ? ' used' : '')} disabled=${placed.includes(i) || !!res} onClick=${() => add(i)} lang="ig">${t}</button>`)}</div>
+    <${Body} ask="Build this sentence">
+      <p class="cue">${it.en}</p>
+      <div class="answer-line" aria-label="Your sentence" aria-live="polite">${placed.map((i, k) => html`<button class="tile placed" onClick=${() => remove(k)} lang=${LANG()} aria-label=${'Remove ' + act.tiles[i]}>${act.tiles[i]}</button>`)}</div>
+      <div class="tiles">${act.tiles.map((t, i) => html`<button class=${'tile' + (placed.includes(i) ? ' used' : '')} disabled=${placed.includes(i) || !!res} onClick=${() => add(i)} lang=${LANG()}>${t}</button>`)}</div>
     <//>
-    <${Foot}>${res ? html`<${Feedback} tone=${res.ok ? 'ok' : 'wrong'} title=${res.ok ? 'Correct' : REASON_TEXT[res.reason] || 'Not quite'}>${res.ok ? null : html`<p class="ig" lang="ig">${it.ig}</p>`}<//>
-        <${Continue} onClick=${() => onDone({ item: act.item, skill: 'construct', ok: res.ok })}/>`
-      : html`<${Button} full size="l" disabled=${placed.length < Math.min(2, target.length)} onClick=${check}>Check<//>`}<//>
+    ${res ? html`<${Sheet} tone=${res.ok ? 'ok' : 'wrong'} title=${res.ok ? 'Correct' : 'Not quite'} onContinue=${() => onDone({ item: act.item, skill: 'construct', ok: res.ok })}>${why(res)}${T(it.ig)}<//>`
+      : html`<${Foot}><${Button} full size="l" disabled=${placed.length < Math.min(2, target.length)} onClick=${check}>Check<//><//>`}
   <//>`;
+}
+
+function writtenTitle(res) {
+  if (res.ok === true) return 'Correct';
+  if (res.reason === 'gave-up') return 'Here it is';
+  return res.ok === 'close' ? 'Almost' : 'Not quite';
+}
+// The reason, in a sentence under the title, when there is one worth saying.
+const why = (res) => (res.ok === true || !res.reason || ['gave-up', 'different', 'empty'].includes(res.reason) ? null : html`<p class="t-small">${(reasonText(res.reason) || '').replace(/^Almost\. /, '')}</p>`);
+function toneNote(res, expected) {
+  if (res.note === 'tones-missing') return html`<p class="t-small">With tone marks: <span lang=${LANG()} style="font-weight:640;color:var(--ink)">${expected}</span></p>`;
+  if (!pack.writesTones()) return html`<p class="t-small">Tone marks aren't needed when writing ${pack.name()}.</p>`;
+  return null;
 }
 
 // ---------- Written recall ----------
 function TypeIt({ act, learner, onDone }) {
   const it = item(act.item);
   const accepted = [it.ig, ...(it.accept || []), learner && it.frame ? personal(it, learner) : null];
-  const [val, setVal] = useState('');
+  const { val, setVal, inp, insert } = useTyping();
   const [res, setRes] = useState(null);
-  const inp = useRef(null);
   useEffect(() => { inp.current && inp.current.focus({ preventScroll: true }); }, []);
-  const insert = (k) => { const el = inp.current; const a = el.selectionStart ?? val.length, b = el.selectionEnd ?? val.length; const v = val.slice(0, a) + k + val.slice(b); setVal(v); requestAnimationFrame(() => { el.focus(); el.setSelectionRange(a + k.length, a + k.length); }); };
   const check = (giveUp) => {
     const r = giveUp ? { result: 'wrong', reason: 'gave-up', expected: it.ig } : checkWritten(val, accepted);
     const ok = r.result === 'correct' ? true : r.result === 'close' ? 'close' : false;
@@ -166,18 +197,16 @@ function TypeIt({ act, learner, onDone }) {
     record(learner.id, { item: act.item, skill: 'recall', ok, reason: r.reason, given: val, ctx: act.review ? 'review' : act.check ? 'check' : act.warmup ? 'warmup' : 'lesson' });
     speak(clip.item(act.item));
   };
-  const tone = res ? (res.ok === true ? 'ok' : res.ok === 'close' ? 'close' : 'wrong') : null;
   return html`<${Fragment}>
-    <${Body} label=${act.warmup ? 'Warm-up: from memory' : act.review ? 'Review: from memory' : 'Write it in Igbo'}>
-      <p class="d-m">${it.en}</p>
+    <${Body} ask=${act.warmup ? 'Warm up: write it from memory' : act.review ? 'Write it from memory' : `Write it in ${pack.name()}`}>
+      <p class="cue">${it.en}</p>
       <div class="type-wrap">
-        <input ref=${inp} class="type-input" lang="ig" value=${val} onInput=${(e) => setVal(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !res && val.trim()) check(); }} disabled=${!!res} autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label=${'Igbo for ' + it.en} placeholder="Type in Igbo"/>
+        <input ref=${inp} class="input answer" lang=${LANG()} value=${val} onInput=${(e) => setVal(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !res && val.trim()) check(); }} disabled=${!!res} autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label=${`${pack.name()} for ${it.en}`} placeholder=${'Type in ' + pack.name()}/>
         ${!res ? html`<${Keys} onKey=${insert}/>` : null}
       </div>
     <//>
-    <${Foot}>${res ? html`<${Feedback} tone=${tone} title=${res.ok === true ? 'Correct' : res.reason === 'gave-up' ? 'Here it is' : REASON_TEXT[res.reason] || 'Not quite'}>${res.ok === true ? html`<p class="ig ig-s" lang="ig">${res.expected}</p>` : html`<p class="ig" lang="ig">${it.ig}</p>`}<p class="small">Tone marks are not needed when writing.</p><//>
-        <${Continue} onClick=${() => onDone({ item: act.item, skill: 'recall', ok: res.ok })}/>`
-      : html`<${Button} full size="l" disabled=${!val.trim()} onClick=${() => check()}>Check<//>${!act.check ? html`<${Button} kind="text" onClick=${() => check(true)}>I don't know yet<//>` : null}`}<//>
+    ${res ? html`<${Sheet} tone=${tone3(res.ok)} title=${writtenTitle(res)} onContinue=${() => onDone({ item: act.item, skill: 'recall', ok: res.ok })}>${why(res)}${T(res.ok === true ? res.expected : it.ig)}${toneNote(res, res.expected || it.ig)}<//>`
+      : html`<${Foot}><${Button} full size="l" disabled=${!val.trim()} onClick=${() => check()}>Check<//>${!act.check ? html`<${Button} kind="text" full onClick=${() => check(true)}>I don't know yet<//>` : null}<//>`}
   <//>`;
 }
 
@@ -186,18 +215,17 @@ function Gap({ act, learner, onDone }) {
   const it = item(act.item);
   const w = words(it.ig);
   const missing = w[act.word];
-  const [val, setVal] = useState('');
+  const { val, setVal, inp, insert } = useTyping();
   const [res, setRes] = useState(null);
-  const inp = useRef(null);
-  const insert = (k) => { setVal(val + k); inp.current && inp.current.focus(); };
   const check = () => { const r = checkWritten(val, [missing]); const ok = r.result === 'correct' ? true : r.result === 'close' ? 'close' : false; setRes(Object.assign({ ok }, r)); record(learner.id, { item: act.item, skill: 'recall', ok, reason: r.reason, given: val, ctx: 'gap' }); speak(clip.item(act.item)); };
   return html`<${Fragment}>
-    <${Body} label="Fill the gap" title=${'“' + it.en + '”'}>
-      <p class="gap-sentence" lang="ig">${w.map((x, i) => i === act.word ? html`<span class="blank">${res ? missing : val || ' '}</span> ` : x + ' ')}</p>
-      <div class="type-wrap"><input ref=${inp} class="type-input" lang="ig" value=${val} onInput=${(e) => setVal(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !res && val.trim()) check(); }} disabled=${!!res} autocomplete="off" spellcheck="false" aria-label="Missing word" placeholder="Missing word"/>${!res ? html`<${Keys} onKey=${insert}/>` : null}</div>
+    <${Body} ask="Fill the gap">
+      <p class="t-small">${it.en}</p>
+      <p class="gap-line" lang=${LANG()}>${w.map((x, i) => (i === act.word ? html`<span class="blank">${res ? missing : val || ' '}</span> ` : x + ' '))}</p>
+      <div class="type-wrap"><input ref=${inp} class="input answer" lang=${LANG()} value=${val} onInput=${(e) => setVal(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !res && val.trim()) check(); }} disabled=${!!res} autocomplete="off" spellcheck="false" aria-label="Missing word" placeholder="Missing word"/>${!res ? html`<${Keys} onKey=${insert}/>` : null}</div>
     <//>
-    <${Foot}>${res ? html`<${Feedback} tone=${res.ok === true ? 'ok' : res.ok === 'close' ? 'close' : 'wrong'} title=${res.ok === true ? 'Correct' : REASON_TEXT[res.reason] || 'Not quite'}><p class="ig ig-s" lang="ig">${it.ig}</p><//><${Continue} onClick=${() => onDone({ item: act.item, skill: 'recall', ok: res.ok })}/>`
-      : html`<${Button} full size="l" disabled=${!val.trim()} onClick=${check}>Check<//>`}<//>
+    ${res ? html`<${Sheet} tone=${tone3(res.ok)} title=${writtenTitle(res)} onContinue=${() => onDone({ item: act.item, skill: 'recall', ok: res.ok })}>${why(res)}${T(it.ig)}${toneNote(res, missing)}<//>`
+      : html`<${Foot}><${Button} full size="l" disabled=${!val.trim()} onClick=${check}>Check<//><//>`}
   <//>`;
 }
 
@@ -205,9 +233,10 @@ function Gap({ act, learner, onDone }) {
 function Grammar({ act, learner, onDone }) {
   const [s, set] = useState({ picked: null, answer: act.answer });
   const pick = (i) => { set(Object.assign({}, s, { picked: i })); record(learner.id, { item: null, skill: 'grammar', ok: i === act.answer, ctx: act.id }); };
+  const ok = s.picked === act.answer;
   return html`<${Fragment}>
-    <${Body} label="Grammar" title=${act.prompt}><${Choices} options=${act.options} state=${s} onPick=${pick} igStyle/><//>
-    <${Foot}>${s.picked !== null ? html`<${Feedback} tone=${s.picked === act.answer ? 'ok' : 'wrong'} title=${s.picked === act.answer ? 'Right' : 'Correct answer: ' + act.options[act.answer]}><p class="small">${act.explain}</p><//><${Continue} onClick=${() => onDone({ skill: 'grammar', ok: s.picked === act.answer })}/>` : null}<//>
+    <${Body} ask=${act.prompt}><${Choices} options=${act.options} state=${s} onPick=${pick} igStyle/><//>
+    ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : 'Answer: ' + act.options[act.answer]} onContinue=${() => onDone({ skill: 'grammar', ok })}><p class="t-small">${act.explain}</p><//>` : null}
   <//>`;
 }
 
@@ -217,10 +246,10 @@ function Fix({ act, learner, onDone }) {
   const ok = picked === act.wrong;
   const pick = (i) => { if (picked !== null) return; setPicked(i); record(learner.id, { item: null, skill: 'grammar', ok: i === act.wrong, ctx: act.id }); };
   return html`<${Fragment}>
-    <${Body} label="Find the mistake" title="One word is in the wrong place. Tap it.">
-      <div class="tiles" style="padding:12px 0">${act.words.map((w, i) => html`<button class="tile" style=${picked !== null && i === act.wrong ? 'border-color:var(--clay);background:var(--err-bg)' : ''} onClick=${() => pick(i)} lang="ig">${w}</button>`)}</div>
+    <${Body} ask="Find the word in the wrong place" sub="Tap it.">
+      <div class="tiles" style="padding:12px 0">${act.words.map((w, i) => html`<button class=${'tile' + (picked !== null && i === act.wrong ? ' flag' : '')} disabled=${picked !== null} onClick=${() => pick(i)} lang=${LANG()}>${w}</button>`)}</div>
     <//>
-    <${Foot}>${picked !== null ? html`<${Feedback} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Found it' : 'The problem is: ' + act.words[act.wrong]}><p class="ig ig-s" lang="ig">${act.correct}</p><p class="small">${act.explain}</p><//><${Continue} onClick=${() => onDone({ skill: 'grammar', ok })}/>` : null}<//>
+    ${picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Found it' : 'The problem is ' + act.words[act.wrong]} onContinue=${() => onDone({ skill: 'grammar', ok })}>${T(act.correct)}<p class="t-small">${act.explain}</p><//>` : null}
   <//>`;
 }
 
@@ -239,20 +268,21 @@ function Comprehension({ act, learner, onDone }) {
   const st = useClip(clip.line(act.lesson, act.id, 0));
   const noVoice = st.status === 'unavailable';
   const pick = (i) => { set(Object.assign({}, s, { picked: i })); record(learner.id, { item: null, skill: noVoice ? 'read' : 'listen', ok: i === act.answer, ctx: 'comprehension' }); };
+  const ok = s.picked === act.answer;
   return html`<${Fragment}>
-    <${Body} label="Listening" title=${act.q}>
-      ${noVoice ? html`<div class="dialogue">${act.lines.map((l, i) => html`<div class="dline"><span class="who">${i % 2 ? 'B' : 'A'}</span><p class="ig ig-m" lang="ig">${l.ig}</p></div>`)}</div><p class="small">${st.reason} Reading the conversation instead.</p>`
-        : html`<div class="audio-row center-row" style="padding:8px 0"><button class=${'play-big' + (playing ? ' playing' : '')} onClick=${playAll} aria-label=${playing ? 'Stop' : 'Play the conversation'}><${Icon} name=${playing ? 'pause' : 'play'} size=${30}/></button><${Speed} rate=${rate} onChange=${setRate}/></div>
-          <p class="small" style="text-align:center">${act.lines.length} lines between two speakers.</p>`}
+    <${Body} ask=${act.q}>
+      ${noVoice ? html`<div class="card-note dialogue">${act.lines.map((l, i) => html`<div class="dline"><span class="who">${i % 2 ? 'B' : 'A'}</span><p class="ph-s" lang=${LANG()}>${l.ig}</p></div>`)}</div><p class="t-small">${st.reason} Read the conversation instead.</p>`
+        : html`<div class="stage"><div class="listen-row"><button class=${'play-big' + (playing ? ' playing' : '')} onClick=${playAll} aria-label=${playing ? 'Stop' : 'Play the conversation'}><span class="ring" aria-hidden="true"></span><${Icon} name=${playing ? 'pause' : 'speaker'} size=${34}/></button><${Speed} rate=${rate} onChange=${setRate}/></div>
+          <p class="t-small">A short conversation between two people.</p></div>`}
       <${Choices} options=${act.options} state=${s} onPick=${pick}/>
-      ${s.picked !== null ? html`<div class="dialogue card-note">${act.lines.map((l, i) => html`<div class="dline"><span class="who">${i % 2 ? 'B' : 'A'}</span><div><p class="ig ig-s" lang="ig">${l.ig}</p><p class="en en-m">${l.en}</p></div></div>`)}</div>` : null}
+      ${s.picked !== null ? html`<div class="card-note dialogue">${act.lines.map((l, i) => html`<div class="dline"><span class="who">${i % 2 ? 'B' : 'A'}</span><div><p class="ph-s" lang=${LANG()}>${l.ig}</p><p class="t-small">${l.en}</p></div></div>`)}</div>` : null}
     <//>
-    <${Foot}>${s.picked !== null ? html`<${Feedback} tone=${s.picked === act.answer ? 'ok' : 'wrong'} title=${s.picked === act.answer ? 'Right' : 'Answer: ' + act.options[act.answer]}/><${Continue} onClick=${() => onDone({ skill: 'listen', ok: s.picked === act.answer })}/>`
-      : !heard && !noVoice ? html`<p class="small" style="text-align:center">Play the conversation, then answer.</p>` : null}<//>
+    ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : 'Answer: ' + act.options[act.answer]} onContinue=${() => onDone({ skill: 'listen', ok })}/>`
+      : !heard && !noVoice ? html`<${Foot}><p class="t-small center-text">Play the conversation, then answer.</p><//>` : null}
   <//>`;
 }
 
-// ---------- Speaking: independent, answer-first ----------
+// ---------- Speaking: answer first ----------
 function Speak({ act, learner, young, onDone }) {
   const it = item(act.item);
   const target = act.personal ? personal(it, learner) : it.ig;
@@ -263,21 +293,22 @@ function Speak({ act, learner, young, onDone }) {
   useEffect(() => { if (young) speak(c); }, []);
   const reveal = () => { setShown(true); speak(c); };
   const finish = (rating) => { recordSpeech(learner.id, { item: act.item, modelFirst, rating: young ? null : rating, ctx: act.review ? 'review' : act.check ? 'check' : 'lesson' }); if (young) speak(clip.say('great_speaking')); onDone({ item: act.item, skill: 'speak', modelFirst }); };
-  const personalHint = act.personal === 'name' ? (learner.name ? `Use your own name, ${learner.name}.` : 'Use your own name.') : act.personal === 'place' ? 'Say where you live.' : null;
+  const cue = act.personal === 'name' ? 'My name is …' : act.personal === 'place' ? 'I live in …' : it.en;
+  const hint = act.personal === 'name' ? (learner.name ? `Use your own name, ${learner.name}.` : 'Use your own name.') : act.personal === 'place' ? 'Say where you live.' : null;
   return html`<${Fragment}>
-    <${Body} label=${young ? 'Your turn' : act.review ? 'Review: say it' : 'Say it in Igbo'}>
-      ${!young ? html`<p class="d-m">${act.personal === 'name' ? 'Say: My name is …' : act.personal === 'place' ? 'Say: I live in …' : it.en}</p>` : null}
-      ${personalHint ? html`<p class="small">${personalHint}</p>` : null}
-      ${shown ? html`<${Phrase} text=${target} en=${young ? it.en : ''} size=${young ? 'xl' : 'l'} center=${young}/><div class="row ${young ? 'center-row' : ''}"><${Play} clip=${c} label="Hear it" kind="ghost" showStatus=${!young}/></div>` : null}
-      <div style="padding:8px 0">${!rec ? html`<${Mic} young=${young} label=${young ? 'Tap and say it' : 'Tap and say it'} onResult=${(r) => { setRec(r); if (!young && !shown) { setShown(true); speak(c); } }}/>`
-        : html`<div class="stack" style="align-items:center">${rec.spoke ? null : html`<p class="small">No voice was picked up.</p>`}
-            <div class="row center-row"><${MyVoice} url=${rec.url}/><${Button} kind="text" onClick=${() => setRec(null)}>Record again<//></div></div>`}</div>
-      ${!young && rec && !modelFirst ? html`<p class="small">Compare: hear yourself, then the model.</p>` : null}
+    <${Body} ask=${young ? 'Your turn' : act.review ? 'Say it from memory' : `Say it in ${pack.name()}`}>
+      ${!young ? html`<p class="cue">${cue}</p>` : null}
+      ${hint ? html`<p class="t-small" style="margin-top:-12px">${hint}</p>` : null}
+      ${shown ? html`<div class="stage"><${Phrase} text=${target} id=${act.personal ? null : act.item} en=${young ? it.en : ''} size=${young ? 'xl' : 'l'} center clipId=${c}/><${Play} clip=${c} label="Hear it" kind="ghost"/></div>` : null}
+      ${!rec ? html`<${Mic} young=${young} label="Tap and say it" onResult=${(r) => { setRec(r); if (!young && !shown) { setShown(true); speak(c); } }}/>`
+        : html`<div class="stage">${rec.spoke ? null : html`<p class="t-small">No voice was picked up.</p>`}
+            <div class="rowc"><${MyVoice} url=${rec.url}/><${Button} kind="text" size="s" onClick=${() => setRec(null)}>Record again<//></div>
+            ${!young && !modelFirst ? html`<p class="t-small">Compare: hear yourself, then the model.</p>` : null}</div>`}
     <//>
     <${Foot}>
       ${young ? html`<${Continue} onClick=${() => finish(null)} label="Next"/>`
         : rec ? html`<${RateSelf} onRate=${finish}/>`
-        : html`<div class="row center-row">${!shown ? html`<${Button} kind="ghost" icon="ear" onClick=${() => { setModelFirst(true); reveal(); }}>Hear it first<//>` : null}
+        : html`<div class="rowc">${!shown ? html`<${Button} kind="ghost" icon="speaker" onClick=${() => { setModelFirst(true); reveal(); }}>Hear it first<//>` : null}
           <${Button} kind="text" onClick=${() => { if (!shown) reveal(); setRec({ spoke: true, url: null, noMic: true }); }}>I said it without the mic<//></div>`}
     <//>
   <//>`;
@@ -295,19 +326,20 @@ function Respond({ act, learner, onDone }) {
     onDone({ item: act.answers[0], skill: 'speak' });
   };
   return html`<${Fragment}>
-    <${Body} label="Question and answer" title="Answer out loud in Igbo.">
-      <div class="phrase"><p class="ig ig-l" lang="ig">${q.ig}</p>${helped || rec ? html`<p class="en en-l">${q.en}</p>` : null}</div>
-      <div class="row"><${Play} clip=${clip.item(act.item)} label="Hear the question" autoplay/></div>
-      ${act.personal ? html`<p class="small">${act.personal === 'name' ? 'Answer with your own name.' : 'Answer with where you live.'}</p>` : null}
-      ${!rec ? html`<${Mic} label="Tap and answer" onResult=${setRec}/>` : html`<div class="card-note"><p class="eyebrow">Possible answers</p>${answers.map((a) => html`<div class="example"><div class="grow"><p class="ig ig-m" lang="ig">${personal(a, learner)}</p><p class="en en-m">${a.en}</p></div><${Play} clip=${clip.item(a.id)} label="Hear it" mini showStatus=${false}/></div>`)}
-        <div class="row"><${MyVoice} url=${rec.url}/></div></div>`}
+    <${Body} ask="Answer out loud">
+      <div class="stage"><${Phrase} id=${act.item} size="l" center showEn=${helped || !!rec}/><${Play} clip=${clip.item(act.item)} label="Hear the question" autoplay kind="ghost"/></div>
+      ${act.personal ? html`<p class="t-small center-text">${act.personal === 'name' ? 'Answer with your own name.' : 'Answer with where you live.'}</p>` : null}
+      ${!rec ? html`<${Mic} label="Tap and answer" onResult=${setRec}/>` : html`<div class="card-note"><p class="t-small">Ways to answer</p>${answers.map((a) => html`<div class="example"><div class="grow"><p class="ph-s" lang=${LANG()}>${personal(a, learner)}</p><p class="t-small">${a.en}</p></div><${Play} clip=${clip.item(a.id)} label=${'Hear ' + a.en} mini/></div>`)}
+        <div><${MyVoice} url=${rec.url}/></div></div>`}
     <//>
-    <${Foot}>${rec ? html`<${RateSelf} onRate=${finish}/>` : html`<div class="row center-row">${!helped ? html`<${Button} kind="ghost" icon="help" onClick=${() => { setHelped(true); speak(clip.item(act.answers[0])); }}>Help me<//>` : null}<${Button} kind="text" onClick=${() => setRec({ spoke: true, url: null })}>I said it without the mic<//></div>`}
-      ${helped && !rec ? html`<${Feedback} tone="info" title="One way to answer"><p class="ig ig-m" lang="ig">${personal(answers[0], learner)}</p><//>` : null}<//>
+    ${rec ? html`<${Foot}><${RateSelf} onRate=${finish}/><//>`
+      : helped ? html`<${Foot} sheet><div class="sheet info"><${Feedback} tone="info" title="One way to answer">${T(personal(answers[0], learner))}<//><${Button} kind="text" full onClick=${() => setRec({ spoke: true, url: null })}>I said it without the mic<//></div><//>`
+      : html`<${Foot}><div class="rowc"><${Button} kind="ghost" icon="help" onClick=${() => { setHelped(true); speak(clip.item(act.answers[0])); }}>Help me<//><${Button} kind="text" onClick=${() => setRec({ spoke: true, url: null })}>I said it without the mic<//></div><//>`}
   <//>`;
 }
 
 // ---------- Tone perception ----------
+const toneWords = (it) => (it.tones || []).map((t) => pack.toneLabel(t) || TONE_WORD[t]).join(', ');
 function Tone({ act, learner, onDone }) {
   const a = item(act.ask);
   const opts = act.pair.map(item);
@@ -315,13 +347,15 @@ function Tone({ act, learner, onDone }) {
   const c = clip.item(act.ask);
   const st = useClip(c);
   const pick = (i) => { set(Object.assign({}, s, { picked: i })); record(learner.id, { item: act.ask, skill: 'tone', ok: i === s.answer, ctx: 'tone' }); };
+  const ok = s.picked === s.answer;
   return html`<${Fragment}>
-    <${Body} label="Tone" title="Which word do you hear?">
-      ${st.status === 'unavailable' ? html`<p class="small">${st.reason} Tone practice needs audio. You can skip this one.</p>` : html`<div class="audio-row center-row" style="padding:8px 0"><${Play} clip=${c} big autoplay label="Play"/></div>`}
-      <${Choices} options=${opts} state=${s} onPick=${pick} igStyle render=${(o) => html`<span class="grow">${o.toneMarked}</span><span class="en en-m" style="font-family:var(--sans);font-weight:500">${o.en}</span>`}/>
+    <${Body} ask="Which word do you hear?">
+      ${st.status === 'unavailable' ? html`<p class="t-small">${st.reason} Tone practice needs audio, so you can skip this one.</p>` : html`<div class="stage"><${Play} clip=${c} big autoplay label="Play"/></div>`}
+      <${Choices} options=${opts} state=${s} onPick=${pick} igStyle render=${(o) => html`<span style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span>${o.toneMarked}</span><span class="en-side">${o.en}</span></span>`}/>
     <//>
-    <${Foot}>${s.picked !== null ? html`<${Feedback} tone=${s.picked === s.answer ? 'ok' : 'wrong'} title=${s.picked === s.answer ? 'Right' : `You heard ${a.toneMarked}, ${a.en}`}><p class="small">${a.toneMarked}: ${a.tones.map((t) => ({ H: 'high', L: 'low' })[t]).join(', ')}. <a href=${'#/pronounce/' + act.ask}>Open in Pronunciation Studio</a></p><//><${Continue} onClick=${() => onDone({ item: act.ask, skill: 'tone', ok: s.picked === s.answer })}/>`
-      : st.status === 'unavailable' ? html`<${Continue} label="Skip" onClick=${() => onDone({ skill: 'tone', skipped: true })}/>` : null}<//>
+    ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : `You heard ${a.toneMarked}, ${a.en}`} onContinue=${() => onDone({ item: act.ask, skill: 'tone', ok })}>
+        <p class="t-small">${a.toneMarked}: ${toneWords(a)}. <a class="link" href=${'#/pronounce/' + act.ask}>Practise it in the Tone studio</a></p><//>`
+      : st.status === 'unavailable' ? html`<${Foot}><${Continue} label="Skip" onClick=${() => onDone({ skill: 'tone', skipped: true })}/><//>` : null}
   <//>`;
 }
 
@@ -331,13 +365,14 @@ function Letter({ act, learner, onDone }) {
   const chars = [...it.ig.normalize('NFC')];
   const [s, set] = useState({ picked: null, answer: act.options.indexOf(act.answer) });
   const pick = (i) => { set(Object.assign({}, s, { picked: i })); record(learner.id, { item: act.item, skill: 'listen', ok: i === s.answer, ctx: 'letter' }); };
+  const ok = s.picked === s.answer;
   return html`<${Fragment}>
-    <${Body} label="Dotted or not?" title=${'Listen. Which letter starts “' + it.en + '”?'}>
-      <div class="audio-row center-row"><${Play} clip=${clip.item(act.item)} big autoplay label="Play"/></div>
-      <p class="gap-sentence" style="text-align:center" lang="ig"><span class="blank">${s.picked !== null ? chars[act.position] : '?'}</span>${chars.slice(act.position + 1).join('')}</p>
+    <${Body} ask="Listen. Which letter is missing?" sub=${it.en}>
+      <div class="stage"><${Play} clip=${clip.item(act.item)} big autoplay label="Play"/>
+        <p class="ph-xl" lang=${LANG()}>${chars.slice(0, act.position).join('')}<span style="color:var(--indigo);border-bottom:4px solid var(--indigo);padding:0 4px">${s.picked !== null ? chars[act.position] : '?'}</span>${chars.slice(act.position + 1).join('')}</p></div>
       <${Choices} options=${act.options} state=${s} onPick=${pick} igStyle/>
     <//>
-    <${Foot}>${s.picked !== null ? html`<${Feedback} tone=${s.picked === s.answer ? 'ok' : 'wrong'} title=${s.picked === s.answer ? 'Right' : 'It is ' + act.answer}><p class="ig ig-m" lang="ig">${it.ig}</p><//><${Continue} onClick=${() => onDone({ item: act.item, skill: 'listen', ok: s.picked === s.answer })}/>` : null}<//>
+    ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : 'It is ' + act.answer} onContinue=${() => onDone({ item: act.item, skill: 'listen', ok })}>${T(it.ig)}<//>` : null}
   <//>`;
 }
 
@@ -345,13 +380,11 @@ function Letter({ act, learner, onDone }) {
 function GrammarCard({ act, onDone }) {
   const g = getGrammar(act.id);
   return html`<${Fragment}>
-    <${Body} label="How it works" title=${g.title}>
-      <div class="card-note">
-        <p class="lede">${g.summary}</p>
-        ${act.short ? null : g.body.map((p) => html`<p class="body">${p}</p>`)}
-        <div>${g.examples.map((e) => { const it = item(e.item); return html`<div class="example"><div class="grow"><p class="ig ig-m" lang="ig">${it.toneMarked || it.ig}</p><p class="en en-m">${it.en}</p></div><${Play} clip=${clip.item(e.item)} label="Hear it" mini showStatus=${false}/></div>`; })}</div>
-        ${g.source ? html`<p class="tiny">Source: ${g.source}</p>` : html`<p class="tiny">Draft explanation, pending review by an Igbo teacher.</p>`}
-      </div>
+    <${Body} ask=${g.title}>
+      <p class="t-lede">${g.summary}</p>
+      ${act.short ? null : g.body.map((p) => html`<p class="t-body">${p}</p>`)}
+      <div class="card-note">${g.examples.map((e) => { const it = item(e.item); return html`<div class="example"><div class="grow"><p class="ph-s" lang=${LANG()}>${it.toneMarked || it.ig}</p><p class="t-small">${it.en}</p></div><${Play} clip=${clip.item(e.item)} label=${'Hear ' + it.en} mini/></div>`; })}</div>
+      <p class="t-tiny">${g.source ? 'Source: ' + g.source : `Draft explanation, waiting for review by a ${pack.name()} teacher.`}</p>
     <//>
     <${Foot}><${Continue} onClick=${() => onDone({ skill: 'note' })} label="Got it"/><//>
   <//>`;

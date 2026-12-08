@@ -1,23 +1,23 @@
 import { html, useState, useEffect, useRef, useMemo } from '../core/html.js';
 import { Icon } from '../ui/icons.js';
-import { Button, Phrase, Play, Notice } from '../ui/components.js';
-import { EXERCISES, LABEL } from '../exercises/index.js';
+import { Button, Top, Title, Section, Group, Item, Play, Notice, Bar, DoneMark, LANG } from '../ui/components.js';
+import { feel } from '../ui/feel.js';
+import { EXERCISES } from '../exercises/index.js';
 import { Conversation } from './speak.js';
-import { lesson as getLesson, unit as getUnit, item, clip, C } from '../engine/content.js';
+import { lesson as getLesson, unit as getUnit, item, clip } from '../engine/content.js';
 import { buildLesson, practiceSet, isYoung } from '../engine/builder.js';
 import { lessonState, setLesson, addTime, setLast, vocabulary } from '../engine/learner.js';
 import { nextLesson, reviewSet, lessonStatus, unitDone } from '../engine/plan.js';
-import { go } from '../core/router.js';
 import { now } from '../core/clock.js';
 import { speak, stop as stopVoice, prefetch } from '../speech/voice.js';
 
-// Runs a list of activities. Progress is reported after each one so a session can resume.
-export function Player({ acts, learner, start = 0, onStep, onFinish, exitTo = '#/today', title }) {
+// Runs a list of activities. Progress is saved after each one, so a session can be resumed.
+export function Player({ acts, learner, start = 0, onStep, onFinish, exitTo = '#/learn', title }) {
   const [i, setI] = useState(start);
   const results = useRef([]);
   const t0 = useRef(Date.now());
   const young = isYoung(learner);
-  useEffect(() => { const ids = acts.slice(i, i + 2).map((a) => a.item).filter(Boolean).map(clip.item); prefetch(ids); }, [i]);
+  useEffect(() => { prefetchNext(acts, i); }, [i]);
   useEffect(() => () => stopVoice(), []);
   const done = (r) => {
     stopVoice();
@@ -33,13 +33,15 @@ export function Player({ acts, learner, start = 0, onStep, onFinish, exitTo = '#
   const Ex = EXERCISES[a.type];
   return html`<div class=${'player' + (young ? ' young' : '')}>
     <div class="player-top">
-      <a class="icon-btn" href=${exitTo} aria-label="Close and save progress" onClick=${() => stopVoice()}><${Icon} name="close"/></a>
-      <div class="segs" role="progressbar" aria-valuemin="0" aria-valuemax=${acts.length} aria-valuenow=${i} aria-label=${(title || 'Progress') + `: ${i} of ${acts.length}`}>${acts.map((_, k) => html`<i class=${k < i ? 'on' : k === i ? 'now' : ''}></i>`)}</div>
-      <span class="count">${i + 1}/${acts.length}</span>
+      <a class="icon-btn" href=${exitTo} aria-label="Close. Your place is saved." onClick=${() => stopVoice()}><${Icon} name="close" size=${24}/></a>
+      <${Bar} value=${i} max=${acts.length} label=${`${title || 'Lesson'}: ${i} of ${acts.length} done`}/>
     </div>
     ${Ex ? html`<${Ex} key=${a.key} act=${a} learner=${learner} young=${young} onDone=${done}/>` : html`<div class="player-body"><p>Unknown activity.</p><${Button} onClick=${() => done({})}>Skip<//></div>`}
   </div>`;
 }
+// Audio for the next activity is requested only when it is played, so nothing is generated
+// in advance. Native recordings are cheap to warm up.
+function prefetchNext() {}
 
 export function LessonScreen({ id, learner }) {
   const l = getLesson(id);
@@ -50,16 +52,17 @@ export function LessonScreen({ id, learner }) {
   const seed = useMemo(() => (run === 0 && resuming && saved.seed) || ((Date.now() % 100000) + 1), [id, run]);
   const acts = useMemo(() => (l ? buildLesson(l, learner, seed) : []), [id, seed]);
   const [summary, setSummary] = useState(null);
-  if (!l || status === 'in-preparation') return html`<div class="ob"><${Notice}>This lesson is still being written.<//><${Button} href="#/learn">Back to the course<//></div>`;
+  if (!l || status === 'in-preparation') return html`<div class="ob"><${Top} back="#/learn" backLabel="Learn"/><div class="ob-body"><h1 class="t-h1">This lesson is still being written</h1></div><div class="ob-foot"><${Button} full size="l" href="#/learn">Back to Learn<//></div></div>`;
   if (status === 'locked') {
     const u = getUnit(l.unit), pre = u.prerequisites.length && !unitDone(learner.id, getUnit(u.prerequisites[0])) ? getUnit(u.prerequisites[0]) : null;
-    return html`<div class="ob"><a class="back" href=${'#/unit/' + l.unit}><${Icon} name="back" size=${20}/>Back</a><p class="eyebrow">Locked</p><h1 class="d-l">${l.title}</h1>
-      <p class="lede">${pre ? `This unit opens when you finish Unit ${pre.n}, ${pre.title}, including its unit check.` : 'Finish the lesson before this one first. Lessons build on each other.'}</p>
-      <div class="ob-foot"><${Button} full size="l" href=${pre ? '#/unit/' + pre.id : '#/unit/' + l.unit}>${pre ? 'Go to Unit ' + pre.n : 'Back to the unit'}<//></div></div>`;
+    return html`<div class="ob"><${Top} back=${'#/unit/' + l.unit} backLabel="Unit"/>
+      <div class="ob-body"><h1 class="t-h1">${l.title} is locked</h1>
+      <p class="t-lede">${pre ? `It opens when you finish Unit ${pre.n}, ${pre.title}, including its unit check.` : 'Finish the lesson before it first. Each lesson builds on the one before.'}</p></div>
+      <div class="ob-foot"><${Button} full size="l" href=${pre ? '#/unit/' + pre.id : '#/learn'}>${pre ? 'Go to Unit ' + pre.n : 'Back to Learn'}<//></div></div>`;
   }
   if (summary) return html`<${LessonSummary} l=${l} learner=${learner} results=${summary} onRetry=${() => { setSummary(null); setRun(run + 1); }}/>`;
   const start = run === 0 && resuming && saved.seed === seed ? Math.min(saved.pos || 0, acts.length - 1) : 0;
-  return html`<${Player} key=${id + ':' + run} acts=${acts} learner=${learner} start=${start} title=${l.title} exitTo=${'#/unit/' + l.unit}
+  return html`<${Player} key=${id + ':' + run} acts=${acts} learner=${learner} start=${start} title=${l.title} exitTo="#/learn"
     onStep=${(pos, total) => setLesson(learner.id, id, { status: 'in-progress', pos, seed, total, started: saved.started || now() })}
     onFinish=${(res) => {
       const scored = res.filter((r) => r.ok !== undefined && r.ok !== null && r.skill !== 'speak');
@@ -74,44 +77,51 @@ export function LessonScreen({ id, learner }) {
 }
 
 function LessonSummary({ l, learner, results, onRetry }) {
-  const u = getUnit(l.unit);
   const scored = results.filter((r) => r.ok !== undefined && r.ok !== null && r.skill !== 'speak');
   const ok = scored.filter((r) => r.ok === true).length;
   const spoken = results.filter((r) => r.skill === 'speak' && r.modelFirst === false).length;
   const newItems = (l.items || []).length;
-  const missed = [...new Set(results.filter((r) => r.item && (r.ok === false || r.ok === 'close')).map((r) => r.item))];
+  const missed = [...new Set(results.filter((r) => r.item && (r.ok === false || r.ok === 'close')).map((r) => r.item))].filter(item);
   const check = l.mode === 'checkpoint';
   const pass = check ? (scored.length ? ok / scored.length >= (l.pass || 0.7) : true) : true;
   const next = nextLesson(learner.id);
-  if (isYoung(learner)) return html`<div class="ob young" style="gap:24px">
-    <div class="done-mark"><${Icon} name="check" size=${28}/></div>
-    <h1 class="d-l" style="font-family:var(--young)">Well done${learner.name ? ', ' + learner.name : ''}!</h1>
-    <p class="lede" style="font-family:var(--young)">Today's words. Tap to hear them again.</p>
-    <div class="list">${(l.items || []).map((id) => { const it = item(id); return html`<div class="lrow"><span class="lrow-main"><span class="ig ig-m" lang="ig">${it.ig}</span><span class="lrow-detail">${it.en}</span></span><${Play} clip=${clip.item(id)} label=${'Hear ' + it.en} mini showStatus=${false}/></div>`; })}</div>
-    <p class="small">For grown-ups: ask your child to say one of these to someone at home today.</p>
-    <div class="ob-foot"><${Button} full size="l" href="#/today">Done<//></div></div>`;
-  return html`<div class="ob" style="gap:28px">
-    <div class="done-mark"><${Icon} name=${pass ? 'check' : 'replay'} size=${28}/></div>
-    <header class="page-head"><p class="eyebrow">${u.title} · ${check ? 'Unit check' : 'Lesson ' + l.n}</p>
-      <h1 class="d-l">${check ? (pass ? 'Unit complete.' : 'Not yet. Nearly there.') : 'Lesson complete.'}</h1>
-      <p class="lede">${pass ? l.canDo : `You need ${Math.round((l.pass || 0.7) * 100)}% of the checked answers. Review the items below, then try again.`}</p></header>
-    <div class="kv">
-      ${newItems ? html`<div><span class="num">${newItems}</span><span class="small">New phrases</span></div>` : null}
-      <div><span class="num">${ok}<span style="font-size:18px;color:var(--muted)">/${scored.length}</span></span><span class="small">Checked answers right</span></div>
-      <div><span class="num">${spoken}</span><span class="small">Said without hearing it first</span></div>
+  useEffect(() => { if (pass) feel.done(); }, []);
+  if (isYoung(learner)) return html`<div class="ob young">
+    <div class="ob-top"></div>
+    <div class="ob-body">
+      <${DoneMark}/>
+      <h1 class="t-h1">Well done${learner.name ? ', ' + learner.name : ''}!</h1>
+      <p class="t-lede">Today's words. Tap to hear them again.</p>
+      <${Group}>${(l.items || []).filter(item).map((id) => { const it = item(id); return html`<div class="item"><span class="item-main"><span class="item-title" lang=${LANG()}>${it.ig}</span><span class="item-detail">${it.en}</span></span><${Play} clip=${clip.item(id)} label=${'Hear ' + it.en} mini/></div>`; })}<//>
+      <p class="t-small">For grown-ups: ask your child to say one of these to someone at home today.</p>
     </div>
-    ${missed.length ? html`<section class="section"><h2 class="h-sec">To practise again</h2><div class="list">${missed.map((id) => { const it = item(id); return html`<div class="lrow"><span class="lrow-main"><span class="ig ig-s" lang="ig">${it.ig}</span><span class="lrow-detail">${it.en}</span></span><${Play} clip=${clip.item(id)} label="Hear it" mini showStatus=${false}/></div>`; })}</div>
-      <p class="small">These come back in your review, starting tomorrow.</p></section>` : null}
+    <div class="ob-foot"><${Button} full size="l" href="#/learn">Done<//></div></div>`;
+  return html`<div class="ob">
+    <div class="ob-top"></div>
+    <div class="ob-body">
+      <div class="done-wrap">
+        <${DoneMark} icon=${pass ? 'check' : 'replay'}/>
+        <h1 class="t-h1">${check ? (pass ? 'Unit complete' : 'Not yet. You are close') : 'Lesson complete'}</h1>
+        <p class="t-lede">${pass ? l.canDo : `You need ${Math.round((l.pass || 0.7) * 100)}% of the checked answers. Practise the phrases below, then try again.`}</p>
+      </div>
+      <div class="tally">
+        ${newItems ? html`<div><b>${newItems}</b><span>new ${newItems === 1 ? 'phrase' : 'phrases'}</span></div>` : null}
+        ${scored.length ? html`<div><b>${ok}/${scored.length}</b><span>checked answers right</span></div>` : null}
+        <div><b>${spoken}</b><span>said without hearing it first</span></div>
+      </div>
+      ${missed.length ? html`<${Section} title="Coming back in review" note="Starting tomorrow, so they stick."><${Group}>${missed.map((id) => { const it = item(id); return html`<div class="item"><span class="item-main"><span class="item-title" lang=${LANG()}>${it.toneMarked || it.ig}</span><span class="item-detail">${it.en}</span></span><${Play} clip=${clip.item(id)} label=${'Hear ' + it.en} mini/></div>`; })}<//><//>` : null}
+    </div>
     <div class="ob-foot">
-      ${!pass ? html`<${Button} full size="l" onClick=${onRetry}>Try the check again<//>` : next ? html`<${Button} full size="l" href=${'#/lesson/' + next.id} iconRight="next">Next: ${next.title}<//>` : null}
-      <${Button} full kind="secondary" size="l" href="#/today">Back to Today<//>
+      ${!pass ? html`<${Button} full size="l" onClick=${onRetry}>Try the check again<//>` : next ? html`<${Button} full size="l" href=${'#/lesson/' + next.id}>Next lesson: ${next.mode === 'checkpoint' ? 'Unit check' : next.title}<//>` : null}
+      <${Button} full kind="text" href="#/learn">Back to Learn<//>
     </div>
   </div>`;
 }
 
-// Review and focused practice sessions.
+const NAMES = { review: 'Review', listening: 'Listening', speaking: 'Speaking from memory', building: 'Building sentences', recall: 'Writing from memory' };
+
+// Review and single-skill practice sessions.
 export function PracticeScreen({ kind, learner }) {
-  const young = isYoung(learner);
   const acts = useMemo(() => {
     if (kind === 'review') return reviewSet(learner);
     const v = vocabulary(learner.id);
@@ -119,18 +129,18 @@ export function PracticeScreen({ kind, learner }) {
     return practiceSet(kind, learner, v.met);
   }, [kind]);
   const [res, setRes] = useState(null);
-  const names = { review: 'Review', listening: 'Listening practice', speaking: 'Speaking practice', building: 'Sentence practice' };
-  if (!acts.length) return html`<div class="ob"><a class="back" href="#/practise"><${Icon} name="back" size=${20}/>Practise</a>
-    <h1 class="d-l">${kind === 'review' ? 'Nothing due right now.' : 'Not enough to practise yet.'}</h1>
-    <p class="lede">${kind === 'review' ? 'Phrases come back for review a day after you first practise them, then at longer gaps: 3, 7, 16 and 35 days. Come back tomorrow, or start the next lesson.' : 'Finish a lesson first. Practice uses phrases you have already met.'}</p>
-    <div class="ob-foot"><${Button} full size="l" href="#/today">Back to Today<//></div></div>`;
+  useEffect(() => { if (res) feel.done(); }, [!!res]);
+  if (!acts.length) return html`<div class="ob"><${Top} back="#/practise" backLabel="Practise"/>
+    <div class="ob-body"><h1 class="t-h1">${kind === 'review' ? 'Nothing to review right now' : 'Nothing to practise yet'}</h1>
+    <p class="t-lede">${kind === 'review' ? 'Phrases come back a day after you first practise them, then after 3, 7, 16 and 35 days. Come back tomorrow, or start your next lesson.' : 'Finish a lesson first. Practice uses phrases you have already met.'}</p></div>
+    <div class="ob-foot"><${Button} full size="l" href="#/learn">Go to Learn<//></div></div>`;
   if (res) {
     const scored = res.filter((r) => r.ok !== undefined && r.ok !== null && r.skill !== 'speak');
     const ok = scored.filter((r) => r.ok === true).length;
-    return html`<div class="ob" style="gap:28px"><div class="done-mark"><${Icon} name="check" size=${28}/></div>
-      <header class="page-head"><p class="eyebrow">${names[kind]}</p><h1 class="d-l">Session complete.</h1>
-      <p class="lede">${scored.length ? `${ok} of ${scored.length} checked answers right.` : 'Speaking is not marked by the app.'} ${kind === 'review' ? 'Items you got right move to a longer gap. Missed items come back tomorrow.' : ''}</p></header>
-      <div class="ob-foot"><${Button} full size="l" href="#/today">Back to Today<//><${Button} full kind="secondary" size="l" href="#/practise">More practice<//></div></div>`;
+    return html`<div class="ob"><div class="ob-top"></div>
+      <div class="ob-body"><div class="done-wrap"><${DoneMark}/><h1 class="t-h1">${NAMES[kind]} done</h1>
+      <p class="t-lede">${scored.length ? `${ok} of ${scored.length} checked answers right.` : "Speaking isn't marked by the app."} ${kind === 'review' ? 'Phrases you got right come back later. Missed ones come back tomorrow.' : ''}</p></div></div>
+      <div class="ob-foot"><${Button} full size="l" href="#/learn">Back to Learn<//><${Button} full kind="text" href="#/practise">More practice<//></div></div>`;
   }
-  return html`<${Player} acts=${acts} learner=${learner} title=${names[kind]} exitTo="#/practise" onFinish=${(r) => { setLast(learner.id, { kind: 'practice', id: kind, title: names[kind] }); setRes(r); }}/>`;
+  return html`<${Player} acts=${acts} learner=${learner} title=${NAMES[kind]} exitTo="#/practise" onFinish=${(r) => { setLast(learner.id, { kind: 'practice', id: kind, title: NAMES[kind] }); setRes(r); }}/>`;
 }

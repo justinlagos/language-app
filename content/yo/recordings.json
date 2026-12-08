@@ -1,0 +1,4 @@
+{
+ "note": "Native speaker recordings. Each entry: clip (clip id, for example yo:i.bawo_ni), url, speaker, dialect, status (native | production), version, recordedAt. Empty until the first recording session.",
+ "recordings": []
+}

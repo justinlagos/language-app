@@ -1,0 +1,161 @@
+{
+ "note": "Guided conversations. Fixed scripts. Partner lines are draft Yoruba for native review.",
+ "conversations": [
+  {
+   "id": "morning-elder",
+   "title": "Good morning",
+   "setting": "Greeting an aunt at home in the morning",
+   "level": "foundation",
+   "unlock": "u1l3",
+   "minutes": 2,
+   "voice": "f1",
+   "turns": [
+    {
+     "id": "l1",
+     "who": "learner",
+     "goal": "Greet her respectfully: good morning.",
+     "expect": [
+      {
+       "item": "e_kaaaro"
+      }
+     ]
+    },
+    {
+     "id": "p1",
+     "who": "partner",
+     "yo": "Káàárọ̀ o. Ṣé dáadáa ni?",
+     "en": "Good morning. Are you well?"
+    },
+    {
+     "id": "l2",
+     "who": "learner",
+     "goal": "Say you're fine, and thank her.",
+     "expect": [
+      {
+       "item": "daadaa_ni_e_se"
+      },
+      {
+       "item": "daadaa_ni"
+      },
+      {
+       "item": "alaafia_ni"
+      }
+     ]
+    },
+    {
+     "id": "p2",
+     "who": "partner",
+     "yo": "Ó dáa. Ṣé o sùn dáadáa?",
+     "en": "Good. Did you sleep well?"
+    },
+    {
+     "id": "l3",
+     "who": "learner",
+     "goal": "Say yes, you slept well.",
+     "expect": [
+      {
+       "item": "beeni_mo_sun_daadaa"
+      },
+      {
+       "item": "mo_sun_daadaa"
+      }
+     ]
+    },
+    {
+     "id": "p3",
+     "who": "partner",
+     "yo": "Ó dáa o.",
+     "en": "That's good.",
+     "end": true
+    }
+   ]
+  },
+  {
+   "id": "meeting-someone",
+   "title": "Meeting someone",
+   "setting": "Meeting someone for the first time",
+   "level": "foundation",
+   "unlock": "u1l6",
+   "minutes": 3,
+   "voice": "m1",
+   "turns": [
+    {
+     "id": "p1",
+     "who": "partner",
+     "yo": "Báwo ni?",
+     "en": "Hello, how are you?"
+    },
+    {
+     "id": "l1",
+     "who": "learner",
+     "goal": "Say you're fine.",
+     "expect": [
+      {
+       "item": "daadaa_ni"
+      },
+      {
+       "item": "alaafia_ni"
+      }
+     ]
+    },
+    {
+     "id": "p2",
+     "who": "partner",
+     "yo": "Kí ni orúkọ rẹ?",
+     "en": "What is your name?"
+    },
+    {
+     "id": "l2",
+     "who": "learner",
+     "goal": "Tell them your name.",
+     "expect": [
+      {
+       "item": "oruko_mi_ni_ade",
+       "personal": "name"
+      }
+     ]
+    },
+    {
+     "id": "p3",
+     "who": "partner",
+     "yo": "Orúkọ mi ni Tolú. Níbo ni o ń gbé?",
+     "en": "My name is Tolú. Where do you live?"
+    },
+    {
+     "id": "l3",
+     "who": "learner",
+     "goal": "Say where you live.",
+     "expect": [
+      {
+       "item": "mo_n_gbe_ni_london",
+       "personal": "place"
+      }
+     ]
+    },
+    {
+     "id": "p4",
+     "who": "partner",
+     "yo": "Inú mi dùn láti pàdé rẹ.",
+     "en": "Nice to meet you."
+    },
+    {
+     "id": "l4",
+     "who": "learner",
+     "goal": "Say it back: nice to meet you.",
+     "expect": [
+      {
+       "item": "inu_mi_dun"
+      }
+     ]
+    },
+    {
+     "id": "p5",
+     "who": "partner",
+     "yo": "Ó dàbọ̀ o!",
+     "en": "Goodbye!",
+     "end": true
+    }
+   ]
+  }
+ ]
+}

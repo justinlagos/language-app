@@ -29,7 +29,7 @@ const elevenlabs = {
   role: 'development',
   configured: () => !!process.env.ELEVENLABS_API_KEY,
   capabilities: () => ({
-    tts: process.env.ELEVENLABS_API_KEY ? { languages: ['ig', 'en'], status: 'provisional' } : null,
+    tts: process.env.ELEVENLABS_API_KEY ? { languages: ['ig', 'yo', 'en'], status: 'provisional' } : null,
     // ElevenLabs offers speech-to-text, but it is not wired in: children's voice data is never
     // sent off the device, and Igbo recognition accuracy is too low to judge a learner.
     stt: null
@@ -42,13 +42,16 @@ const elevenlabs = {
     const voiceIds = [...new Set([preferred, stock, ELEVENLABS_LAST_RESORT])].filter((v) => !refused.has(v));
     const models = [process.env.ELEVENLABS_MODEL, 'eleven_v3', 'eleven_multilingual_v2'].filter(Boolean);
     let last = '';
+    let noLangCode = false;
     for (const voiceId of voiceIds) {
-      for (const model of models) {
+      for (let mi = 0; mi < models.length; mi++) {
+        const model = models[mi];
         try {
           const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
             method: 'POST',
             headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: 'audio/mpeg' },
-            body: JSON.stringify({ text: clip.text, model_id: model })
+            // Eleven v3 lists Yoruba, so the language is stated for Yoruba lines. Igbo is not listed.
+            body: JSON.stringify(Object.assign({ text: clip.text, model_id: model }, clip.lang === 'yo' && model === 'eleven_v3' && !noLangCode ? { language_code: 'yo' } : {}))
           });
           if (r.ok) {
             const stand = voiceId !== preferred;
@@ -60,6 +63,7 @@ const elevenlabs = {
           console.warn(`elevenlabs refused voice=${voiceId} model=${model}: ${last}`);
           if (r.status === 401) return { ok: false, error: /unusual_activity|Free Tier/i.test(last) ? 'provider_restricted' : 'bad_key', detail: last };
           if (r.status === 429) { await new Promise((w) => setTimeout(w, 1200)); continue; }
+          if (r.status === 400 && /language/i.test(last) && !noLangCode) { noLangCode = true; mi--; continue; }
           if (r.status === 402 || /paid_plan_required/.test(last)) { refused.add(voiceId); break; }
         } catch (e) { last = String(e).slice(0, 200); }
       }

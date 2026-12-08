@@ -1,0 +1,150 @@
+{
+ "note": "AI-assisted draft explanations. Needs review by a Yoruba teacher.",
+ "points": [
+  {
+   "id": "g_tone",
+   "level": "foundation",
+   "title": "Three tones",
+   "summary": "Every syllable is high, mid or low. The marks tell you which.",
+   "body": [
+    "A mark like á is high. A mark like à is low. No mark means mid.",
+    "Tone changes meaning. ọkọ, ọkọ̀, ọkọ́ and ọ̀kọ̀ are four different words."
+   ],
+   "examples": [
+    {
+     "item": "oko_husband"
+    },
+    {
+     "item": "oko_vehicle"
+    },
+    {
+     "item": "oko_hoe"
+    },
+    {
+     "item": "oko_spear"
+    }
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "g_dotted",
+   "level": "foundation",
+   "title": "Dotted letters are separate letters",
+   "summary": "ẹ, ọ and ṣ are letters of their own, not decorated e, o and s.",
+   "body": [
+    "ẹ is open, close to the e in bed. ọ is open, close to the o in law. ṣ sounds like sh.",
+    "Leaving out the dot spells a different sound, and often a different word."
+   ],
+   "examples": [
+    {
+     "item": "eja"
+    },
+    {
+     "item": "omo"
+    },
+    {
+     "item": "ose"
+    }
+   ]
+  },
+  {
+   "id": "g_respect",
+   "level": "foundation",
+   "title": "Ẹ shows respect",
+   "summary": "Put ẹ in front of a greeting or a thank-you for an elder, or for more than one person.",
+   "body": [
+    "Ẹ káàárọ̀ greets an elder. Káàárọ̀ greets a friend.",
+    "The same goes for thank you: Ẹ ṣé to an elder, O ṣé to a friend. Greeting elders properly matters a great deal in Yoruba homes."
+   ],
+   "examples": [
+    {
+     "item": "e_kaaaro"
+    },
+    {
+     "item": "e_se"
+    },
+    {
+     "item": "o_se"
+    }
+   ]
+  },
+  {
+   "id": "g_ni",
+   "level": "foundation",
+   "title": "ni: it is",
+   "summary": "ni after a word means it is, or that is.",
+   "body": [
+    "Dáadáa ni means it is fine. Àlàáfíà ni means it is peace.",
+    "In names: Orúkọ mi ni Adé, my name is Adé."
+   ],
+   "examples": [
+    {
+     "item": "daadaa_ni"
+    },
+    {
+     "item": "alaafia_ni"
+    },
+    {
+     "item": "oruko_mi_ni_ade"
+    }
+   ]
+  },
+  {
+   "id": "g_questions",
+   "level": "foundation",
+   "title": "Questions with Ṣé and Kí ni",
+   "summary": "Ṣé at the start asks a yes or no question. Kí ni asks what.",
+   "body": [
+    "Dáadáa ni is a statement. Ṣé dáadáa ni? asks it.",
+    "Kí ni orúkọ rẹ? asks what your name is."
+   ],
+   "examples": [
+    {
+     "item": "se_daadaa_ni"
+    },
+    {
+     "item": "ki_ni_oruko_re"
+    }
+   ]
+  },
+  {
+   "id": "g_possessive",
+   "level": "foundation",
+   "title": "My and your come after the noun",
+   "summary": "orúkọ mi is my name. orúkọ rẹ is your name.",
+   "body": [
+    "Words for my and your follow the thing they belong to.",
+    "mi means my (and me). rẹ means your."
+   ],
+   "examples": [
+    {
+     "item": "oruko_mi"
+    },
+    {
+     "item": "oruko_re"
+    },
+    {
+     "item": "ki_ni_oruko_re"
+    }
+   ]
+  },
+  {
+   "id": "g_progressive",
+   "level": "foundation",
+   "title": "ń: ongoing or habitual",
+   "summary": "ń before a verb shows something going on now, or regularly.",
+   "body": [
+    "Mo ń gbé ní London: I live in London (and still do).",
+    "In questions too: Níbo ni o ń gbé? Where do you live?"
+   ],
+   "examples": [
+    {
+     "item": "nibo_ni_o_n_gbe"
+    },
+    {
+     "item": "mo_n_gbe_ni_eko"
+    }
+   ]
+  }
+ ]
+}

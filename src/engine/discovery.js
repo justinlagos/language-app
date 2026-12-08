@@ -1,6 +1,6 @@
 // Optional proficiency check. Places the learner from what they actually did, combined with
 // what they said about themselves. The result explains itself and can be changed later.
-import { C, lesson } from './content.js';
+import { C, lesson, pack } from './content.js';
 
 export const COMPREHENSION = [
   { id: 'none', title: 'None yet', detail: 'I am starting from the beginning.' },
@@ -9,9 +9,9 @@ export const COMPREHENSION = [
   { id: 'fluent', title: 'I understand nearly everything', detail: 'Including fast speech between family members.' }
 ];
 export const SPEAKING = [
-  { id: 'none', title: 'Not at all', detail: 'I do not speak Igbo.' },
+  { id: 'none', title: 'Not at all', detail: 'I do not speak it yet.' },
   { id: 'words', title: 'Single words', detail: 'I can say a few words or greetings.' },
-  { id: 'answers-english', title: 'I understand, but answer in English', detail: 'Replying in Igbo is the hard part.' },
+  { id: 'answers-english', title: 'I understand, but answer in English', detail: 'Replying is the hard part.' },
   { id: 'conversation', title: 'I can hold a conversation', detail: 'With some effort or mistakes.' }
 ];
 export const MOTIVATIONS = [
@@ -23,6 +23,15 @@ export const MOTIVATIONS = [
   { id: 'other', title: 'Another reason' }
 ];
 export const COMMITMENT = [5, 10, 15, 20];
+
+// One question in onboarding instead of two. Each answer maps onto understanding and speaking,
+// because the gap between the two is what separates a new learner from a heritage speaker.
+export const LEVELS = [
+  { id: 'new', title: "I'm new to it", detail: 'Start from the very beginning.', comp: 'none', speak: 'none' },
+  { id: 'some', title: 'I know a few words', detail: 'Some greetings and single words.', comp: 'words', speak: 'words' },
+  { id: 'understand', title: 'I understand a lot but struggle to reply', detail: 'I follow family conversation, then answer in English.', comp: 'much', speak: 'answers-english' },
+  { id: 'speak', title: 'I can hold a simple conversation', detail: 'With some effort or mistakes.', comp: 'much', speak: 'conversation' }
+];
 
 // answers: [{ id, ok }] from the check. self: { comp, speak }
 export function place({ answers = [], self }) {
@@ -51,15 +60,15 @@ export function place({ answers = [], self }) {
   // Test-out: lessons whose check items were all understood. Speaking-focus learners still do them,
   // in speaking mode, unless their production was also strong.
   const testedOut = category === 'conversational'
-    ? [...new Set(items.filter((x) => byId[x.id] && byId[x.id].ok).map((x) => x.unit))].filter((id) => lesson(id) && lesson(id).unit === 'u1')
+    ? [...new Set(items.filter((x) => byId[x.id] && byId[x.id].ok).map((x) => x.unit))].filter((id) => lesson(id) && lesson(id).unit === C.course.units[0].id)
     : [];
 
-  const label = { new: 'New to Igbo', some: 'Early learner', receptive: 'Receptive speaker', conversational: 'Conversational speaker' }[category];
+  const label = { new: `New to ${pack.name()}`, some: 'You know a little already', receptive: 'You understand more than you can say', conversational: 'You already speak some' }[category];
   const explain = {
     new: 'You will start at the beginning, hearing each phrase before you use it.',
     some: 'You will start at the beginning, and phrases you already know will move quickly.',
-    receptive: 'You understand far more than you can say. Your lessons focus on producing Igbo: you try first, then hear it. Recognition drills for things you already know are skipped.',
-    conversational: 'You can already produce Igbo. Lessons you showed you know are marked as known, and the rest focus on speaking and accuracy.'
+    receptive: 'You understand far more than you can say. Your lessons focus on speaking: you try first, then hear it. Recognition drills for things you already know are skipped.',
+    conversational: 'You can already speak some. Lessons you showed you know are marked as known, and the rest focus on speaking and accuracy.'
   }[category];
   return { category, label, explain, path, known, testedOut, listening: { ok: lisScore, n: lis.length }, production: { ok: prodScore, n: prod.length }, spoke, tookCheck };
 }

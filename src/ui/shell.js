@@ -1,38 +1,41 @@
 import { html } from '../core/html.js';
 import { Icon } from './icons.js';
+import { Avatar } from './components.js';
 import { store } from '../core/store.js';
 import { isYoung } from '../engine/builder.js';
+import { C, language } from '../engine/content.js';
 
+// Four places, always in the same order. Young children see only Learn and Practise.
 const NAV = [
-  { id: 'today', label: 'Today', icon: 'today', href: '#/today' },
   { id: 'learn', label: 'Learn', icon: 'learn', href: '#/learn' },
   { id: 'speak', label: 'Speak', icon: 'speak', href: '#/speak' },
   { id: 'practise', label: 'Practise', icon: 'practise', href: '#/practise' },
-  { id: 'library', label: 'Library', icon: 'library', href: '#/library' }
-];
-const MORE = [
-  { id: 'progress', label: 'Progress', icon: 'chart', href: '#/progress' },
-  { id: 'family', label: 'Family', icon: 'family', href: '#/family' },
-  { id: 'settings', label: 'Settings', icon: 'settings', href: '#/settings' }
+  { id: 'you', label: 'You', icon: 'user', href: '#/you' }
 ];
 
-export function navFor(learner) { return learner && isYoung(learner) ? NAV.filter((n) => ['today', 'learn', 'practise'].includes(n.id)) : NAV; }
+export function navFor(learner) { return learner && isYoung(learner) ? NAV.filter((n) => ['learn', 'practise'].includes(n.id)) : NAV; }
+
+// The mark is the word for welcome in the language being learned.
+export function Mark({ lang }) {
+  const l = language(lang || C.lang);
+  return html`<span class="mark" lang=${l.id}>${l.welcome.toLowerCase()}<i aria-hidden="true"></i></span>`;
+}
 
 export function Shell({ active, children, wide, narrow }) {
   const learner = store.learner();
   const nav = navFor(learner);
-  return html`<div class="shell">
-    <aside class="sidebar" aria-label="Main">
-      <a class="wordmark" href="#/today" lang="ig">nnọọ.</a>
-      <nav class="side-nav">${nav.map((n) => html`<a class=${'side-link' + (active === n.id ? ' on' : '')} href=${n.href} aria-current=${active === n.id ? 'page' : undefined}><${Icon} name=${n.icon} size=${20}/>${n.label}</a>`)}</nav>
-      <nav class="side-foot">${MORE.map((n) => html`<a class=${'side-link' + (active === n.id ? ' on' : '')} href=${n.href}><${Icon} name=${n.icon} size=${20}/>${n.label}</a>`)}
-        ${learner ? html`<a class="side-link" href="#/profiles"><span class=${'avatar' + (learner.kind === 'child' ? ' child' : '')} style="width:28px;height:28px;font-size:12px">${(learner.name || '?').slice(0, 1)}</span>${learner.name || 'Learner'}</a>` : null}</nav>
+  const young = learner && isYoung(learner);
+  return html`<div class="app">
+    <aside class="rail" aria-label="Main">
+      <a href="#/learn" aria-label="Learn, home"><${Mark}/></a>
+      <nav>${nav.map((n) => html`<a class=${'rail-link' + (active === n.id ? ' on' : '')} href=${n.href} aria-current=${active === n.id ? 'page' : undefined}><${Icon} name=${n.icon} size=${22}/>${n.label}</a>`)}</nav>
+      ${learner ? html`<div class="rail-foot"><a class="rail-link" href="#/profiles"><${Avatar} learner=${learner} size="s"/>${learner.name || 'Learner'}</a></div>` : null}
     </aside>
     <main class="main" id="main">
-      <div class=${'page' + (wide ? ' wide' : '') + (narrow ? ' narrow' : '') + (learner && isYoung(learner) ? ' young' : '')}>${children}</div>
+      <div class=${'page' + (wide ? ' wide' : '') + (narrow ? ' narrow' : '') + (young ? ' young' : '')} key=${active}>${children}</div>
     </main>
-    <nav class="tabbar" aria-label="Main" style=${`grid-template-columns:repeat(${nav.length},1fr)`}>
-      ${nav.map((n) => html`<a class=${'tab' + (active === n.id ? ' on' : '')} href=${n.href} aria-current=${active === n.id ? 'page' : undefined}><${Icon} name=${n.icon} size=${22}/>${n.label}</a>`)}
+    <nav class="tabbar" aria-label="Main">
+      ${nav.map((n) => html`<a class=${'tab' + (active === n.id ? ' on' : '')} href=${n.href} aria-current=${active === n.id ? 'page' : undefined}><${Icon} name=${n.icon} size=${24}/>${n.label}</a>`)}
     </nav>
   </div>`;
 }

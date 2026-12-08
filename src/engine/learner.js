@@ -9,11 +9,11 @@ export const MIN_EVIDENCE = 8;
 const SCORED = ['recognise', 'recall', 'listen', 'read', 'construct', 'grammar', 'tone'];
 
 export const SKILLS = {
-  listen: { label: 'Listening comprehension', short: 'Listening', what: 'Understanding spoken Igbo without seeing it.' },
+  listen: { label: 'Listening comprehension', short: 'Listening', what: 'Understanding the spoken language without seeing it.' },
   read: { label: 'Vocabulary recognition', short: 'Recognition', what: 'Knowing what written words and phrases mean.' },
-  recall: { label: 'Independent recall', short: 'Recall', what: 'Producing the Igbo from the English, without options.' },
+  recall: { label: 'Independent recall', short: 'Recall', what: 'Producing the phrase from the English, without options.' },
   construct: { label: 'Sentence construction', short: 'Sentences', what: 'Putting words together in the right order.' },
-  grammar: { label: 'Grammar', short: 'Grammar', what: 'Applying rules such as word order and vowel prefixes.' },
+  grammar: { label: 'Grammar', short: 'Grammar', what: 'Applying rules such as word order.' },
   tone: { label: 'Tone perception', short: 'Tone', what: 'Hearing which tone pattern a word has. This is listening, not pronunciation.' }
 };
 
@@ -26,7 +26,7 @@ export function itemState(lid, id) { return P(lid).items[id] || null; }
 export function expose(lid, ids) {
   const today = dayKey();
   store.update((d) => {
-    const p = d.progress[lid];
+    const p = store.progress(lid);
     for (const id of ids) {
       const r = p.items[id] || (p.items[id] = blankItem());
       if (!r.first) { r.first = now(); r.srs.due = addDays(today, 1); }
@@ -39,7 +39,7 @@ export function expose(lid, ids) {
 export function record(lid, { item, skill, ok, reason, given, ctx }) {
   const today = dayKey(), t = now();
   store.update((d) => {
-    const p = d.progress[lid];
+    const p = store.progress(lid);
     const r = item ? (p.items[item] || (p.items[item] = blankItem())) : null;
     const review = !!(r && r.last && daysBetween(dayKey(r.last), today) >= 1);
     p.attempts.push({ t, day: today, skill, item: item || null, ok, reason: reason || null, given: given ? String(given).slice(0, 80) : undefined, ctx: ctx || null, review });
@@ -68,7 +68,7 @@ function schedule(r, ok, today) {
 export function recordSpeech(lid, { item, modelFirst, rating, ctx }) {
   const today = dayKey(), t = now();
   store.update((d) => {
-    const p = d.progress[lid];
+    const p = store.progress(lid);
     const r = item ? (p.items[item] || (p.items[item] = blankItem())) : null;
     p.attempts.push({ t, day: today, skill: 'speak', item: item || null, ok: null, rating: rating || null, modelFirst: !!modelFirst, ctx: ctx || null });
     if (!r) return;
@@ -81,9 +81,9 @@ export function recordSpeech(lid, { item, modelFirst, rating, ctx }) {
 
 export function addTime(lid, seconds) {
   const k = dayKey();
-  store.update((d) => { const p = d.progress[lid]; const x = p.days[k] || (p.days[k] = { s: 0, a: 0 }); x.s += Math.min(seconds, 120); x.a++; });
+  store.update((d) => { const p = store.progress(lid); const x = p.days[k] || (p.days[k] = { s: 0, a: 0 }); x.s += Math.min(seconds, 120); x.a++; });
 }
-export function setLast(lid, last) { store.update((d) => { d.progress[lid].last = Object.assign({ at: now() }, last); }); }
+export function setLast(lid, last) { store.update(() => { store.progress(lid).last = Object.assign({ at: now() }, last); }); }
 
 export function dueItems(lid) {
   const today = dayKey();
@@ -162,5 +162,5 @@ export function activity(lid, days = 14) {
 }
 
 export function lessonState(lid, id) { return P(lid).lessons[id] || null; }
-export function setLesson(lid, id, patch) { store.update((d) => { const p = d.progress[lid]; p.lessons[id] = Object.assign({}, p.lessons[id], patch); }); }
+export function setLesson(lid, id, patch) { store.update((d) => { const p = store.progress(lid); p.lessons[id] = Object.assign({}, p.lessons[id], patch); }); }
 export function completedLessons(lid) { return Object.entries(P(lid).lessons).filter(([, s]) => s.status === 'done' || s.status === 'tested-out').map(([id]) => id); }

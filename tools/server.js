@@ -12,7 +12,7 @@ function wav(tones, dur = 0.7) {
   let ph = 0;
   for (let i = 0; i < n; i++) {
     const k = i / n, seg = Math.min(tones.length - 1, Math.floor(k * tones.length));
-    const f = tones[seg] === 'H' ? 220 : 165, env = Math.min(1, i / 600, (n - i) / 900) * (k % (1 / tones.length) < 0.06 ? 0.2 : 1);
+    const f = tones[seg] === 'H' ? 220 : tones[seg] === 'M' ? 190 : 165, env = Math.min(1, i / 600, (n - i) / 900) * (k % (1 / tones.length) < 0.06 ? 0.2 : 1);
     ph += (2 * Math.PI * f) / sr;
     const s = (Math.sin(ph) * 0.5 + Math.sin(2 * ph) * 0.25 + Math.sin(3 * ph) * 0.12) * env * 0.6;
     data.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(s * 32767))), i * 2);
@@ -39,8 +39,9 @@ http.createServer(async (req, res) => {
       const clips = require(path.join(ROOT, 'api/_lib/clips.js'));
       const c = clips.getClip(String(u.query.id || ''));
       if (!c) { res.statusCode = 404; return res.end('{"error":"unknown_clip"}'); }
-      const items = require(path.join(ROOT, 'content/ig/items.json')).items;
-      const m = /^i\.([^.]+)$/.exec(u.query.id); const it = m && items.find((x) => x.id === m[1]);
+      const m = /^(ig|yo):i\.([^.]+)$/.exec(u.query.id);
+      const items = m ? require(path.join(ROOT, `content/${m[1]}/items.json`)).items : [];
+      const it = m && items.find((x) => x.id === m[2]);
       const tones = it && it.tones ? it.tones : ['L', 'H', 'L'];
       res.writeHead(200, { 'Content-Type': 'audio/wav', 'X-Audio-Status': 'provisional', 'X-Audio-Provider': 'mock', 'X-Audio-Fallback-Voice': '0' });
       return res.end(wav(tones, Math.min(1.6, 0.35 + c.text.length * 0.03)));
@@ -48,7 +49,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/api/capabilities' && MOCK) {
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify({ clips: 0, providers: [
-        { id: 'mock', label: 'Test tone generator', role: 'local testing only', configured: true, status: 'active', capabilities: { tts: { languages: ['ig', 'en'], status: 'provisional' }, stt: null } },
+        { id: 'mock', label: 'Test tone generator', role: 'local testing only', configured: true, status: 'active', capabilities: { tts: { languages: ['ig', 'yo', 'en'], status: 'provisional' }, stt: null } },
         { id: 'indigenius', label: 'Indigenius AI', role: 'intended production partner', configured: false, status: 'pending partnership: no API access yet', capabilities: { tts: null, stt: null } }] }));
     }
     if (u.pathname.startsWith('/api/')) {

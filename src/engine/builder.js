@@ -1,7 +1,7 @@
 // Builds a lesson's activity sequence from its content, adapted to the learner.
 // The same lesson produces a different sequence for a new adult, a receptive heritage
 // speaker and a young child. Deterministic per seed, so a lesson resumes where it stopped.
-import { C, item, lessonItems } from './content.js';
+import { C, item, lessonItems, pack } from './content.js';
 import { words } from './check.js';
 import { store } from '../core/store.js';
 
@@ -83,14 +83,14 @@ export function buildLesson(l, learner, seed) {
 
 function sounds(l, learner, r) {
   const young = isYoung(learner);
+  const sp = pack.sounds();
   const acts = [];
   const add = (a) => acts.push(Object.assign({ key: `${a.type}:${a.item || a.id}:${acts.length}` }, a));
-  const vowelWords = ['isi', 'inyinya', 'oche', 'oku', 'uwe', 'ulo'];
-  if (!young) add({ type: 'grammar-card', id: 'g_dotted' });
-  vowelWords.forEach((id) => add({ type: 'intro', item: id, rate: !young }));
+  if (!young && sp.lettersNote) add({ type: 'grammar-card', id: sp.lettersNote });
+  (sp.letterWords || []).filter(item).forEach((id) => add({ type: 'intro', item: id, rate: !young }));
   (l.extra || []).filter((a) => a.type === 'letter').forEach((a) => add(Object.assign({}, a)));
-  if (!young) add({ type: 'grammar-card', id: 'g_tone' });
-  ['akwa_cry', 'akwa_cloth', 'akwa_egg', 'akwa_bed'].forEach((id) => add({ type: 'intro', item: id, rate: !young, tone: true }));
+  if (!young && sp.toneNote) add({ type: 'grammar-card', id: sp.toneNote });
+  (sp.toneSet || []).filter(item).forEach((id) => add({ type: 'intro', item: id, rate: !young, tone: true }));
   (l.extra || []).filter((a) => a.type === 'tone').forEach((a) => add(Object.assign({}, a)));
   return acts;
 }

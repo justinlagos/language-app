@@ -43,11 +43,18 @@ const P = {
   download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   plus: 'M12 5v14M5 12h14',
-  door: 'M6 21V4h12v17M4 21h16M14 12h.01'
+  door: 'M6 21V4h12v17M4 21h16M14 12h.01',
+  speaker: 'M4 9.5h3.5L12 5.8v12.4l-4.5-3.7H4zM15.6 9.2a4 4 0 0 1 0 5.6M18.3 6.5a7.8 7.8 0 0 1 0 11',
+  almost: 'M4.5 13.5c2.4-3 5-3 7.5 0s5.1 3 7.5 0',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.5 9h17M3.5 15h17M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9S9.6 5.6 12 3z',
+  words: 'M5 5h14M5 10h14M5 15h9M5 20h6',
+  sliders: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0',
+  more: 'M6 12h.01M12 12h.01M18 12h.01'
 };
 export function Icon({ name, size = 22, label, fill }) {
   const filled = fill || name === 'play' || name === 'stop' || name === 'pause';
   return html`<svg class="icon" width=${size} height=${size} viewBox="0 0 24 24" aria-hidden=${label ? undefined : 'true'} role=${label ? 'img' : undefined} aria-label=${label}
-    fill=${filled ? 'currentColor' : 'none'} stroke=${filled ? 'none' : 'currentColor'} stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d=${P[name] || ''}/></svg>`;
+    fill=${filled ? 'currentColor' : 'none'} stroke=${filled ? 'none' : 'currentColor'} stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d=${P[name] || ''}/></svg>`;
 }
 export const hasIcon = (n) => !!P[n];

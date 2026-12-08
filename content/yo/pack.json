@@ -1,0 +1,94 @@
+{
+ "id": "yo",
+ "name": "Yoruba",
+ "nativeName": "Èdè Yorùbá",
+ "status": "available",
+ "dialects": [
+  {
+   "id": "standard",
+   "name": "Standard Yoruba"
+  },
+  {
+   "id": "oyo",
+   "name": "Ọ̀yọ́"
+  },
+  {
+   "id": "ekiti",
+   "name": "Èkìtì"
+  },
+  {
+   "id": "ijebu",
+   "name": "Ìjẹ̀bú"
+  },
+  {
+   "id": "egba",
+   "name": "Ẹ̀gbá"
+  }
+ ],
+ "tones": {
+  "inventory": [
+   "H",
+   "M",
+   "L"
+  ],
+  "labels": {
+   "H": "high",
+   "M": "mid",
+   "L": "low"
+  }
+ },
+ "orthography": {
+  "letters": "a b d e ẹ f g gb h i j k l m n o ọ p r s ṣ t u w y",
+  "toneMarksInEverydayText": true
+ },
+ "hello": "bawo_ni",
+ "keys": [
+  "ẹ",
+  "ọ",
+  "ṣ"
+ ],
+ "toneKeys": true,
+ "dottedLetters": "ẹ ọ ṣ",
+ "checking": {
+  "tones": "lenient"
+ },
+ "greetingsByTime": [
+  {
+   "from": 4,
+   "to": 12,
+   "item": "e_kaaaro"
+  },
+  {
+   "from": 12,
+   "to": 16,
+   "item": "e_kaasan"
+  },
+  {
+   "from": 16,
+   "to": 24,
+   "item": "e_ku_irole"
+  },
+  {
+   "from": 0,
+   "to": 4,
+   "item": "e_ku_irole"
+  }
+ ],
+ "soundsLesson": {
+  "lettersNote": "g_dotted",
+  "letterWords": [
+   "ewe",
+   "eja",
+   "owo",
+   "omo",
+   "ose"
+  ],
+  "toneNote": "g_tone",
+  "toneSet": [
+   "oko_husband",
+   "oko_vehicle",
+   "oko_hoe",
+   "oko_spear"
+  ]
+ }
+}

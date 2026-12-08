@@ -1,0 +1,87 @@
+{
+ "note": "Pronunciation Studio sets. Tone-set words are from cited sources. Letter example words are draft.",
+ "sets": [
+  {
+   "id": "letters",
+   "title": "The dotted letters",
+   "summary": "ẹ, ọ and ṣ are separate letters from e, o and s.",
+   "rows": [
+    {
+     "label": "e",
+     "item": "ewe"
+    },
+    {
+     "label": "ẹ",
+     "item": "eja"
+    },
+    {
+     "label": "o",
+     "item": "owo"
+    },
+    {
+     "label": "ọ",
+     "item": "omo"
+    },
+    {
+     "label": "ṣ",
+     "item": "ose"
+    }
+   ]
+  },
+  {
+   "id": "tone-oko",
+   "title": "Tone: ọkọ",
+   "summary": "Four words, the same letters, four tone patterns.",
+   "tone": true,
+   "rows": [
+    {
+     "label": "mid mid",
+     "item": "oko_husband"
+    },
+    {
+     "label": "mid low",
+     "item": "oko_vehicle"
+    },
+    {
+     "label": "mid high",
+     "item": "oko_hoe"
+    },
+    {
+     "label": "low low",
+     "item": "oko_spear"
+    }
+   ]
+  },
+  {
+   "id": "tone-igba",
+   "title": "Tone: igba",
+   "summary": "Four more words that differ only in tone.",
+   "tone": true,
+   "rows": [
+    {
+     "label": "mid high",
+     "item": "igba_calabash"
+    },
+    {
+     "label": "low low",
+     "item": "igba_time"
+    },
+    {
+     "label": "mid mid",
+     "item": "igba_200"
+    },
+    {
+     "label": "low high",
+     "item": "igba_garden_egg"
+    }
+   ]
+  },
+  {
+   "id": "phrases",
+   "title": "Phrases from your lessons",
+   "summary": "Practise the melody of whole phrases you have learned.",
+   "fromLearned": true,
+   "rows": []
+  }
+ ]
+}

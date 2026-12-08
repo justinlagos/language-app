@@ -1,13 +1,13 @@
 import { html, useState, useEffect } from '../core/html.js';
 import { Icon } from '../ui/icons.js';
 import { Shell } from '../ui/shell.js';
-import { Button, PageHead, Section, LRow, Back, Notice, Mic, MyVoice, Play, Speed, ContentTag, AudioTag, useClip } from '../ui/components.js';
-import { C, item, clip } from '../engine/content.js';
-import { dueItems, vocabulary, itemState } from '../engine/learner.js';
+import { Button, Top, Title, Section, Group, Item, Notice, Mic, MyVoice, Play, Speed, Phrase, useClip, LANG } from '../ui/components.js';
+import { C, item, clip, pack } from '../engine/content.js';
+import { dueItems, vocabulary } from '../engine/learner.js';
 import { isYoung } from '../engine/builder.js';
 import { store } from '../core/store.js';
-import { dayKey } from '../core/clock.js';
-import { clipContour, speak } from '../speech/voice.js';
+import { dayKey, addDays } from '../core/clock.js';
+import { clipContour } from '../speech/voice.js';
 import { can } from '../speech/registry.js';
 
 export function PractiseHub({ learner }) {
@@ -17,28 +17,39 @@ export function PractiseHub({ learner }) {
   const sentences = v.met.filter((id) => item(id) && item(id).type === 'sentence');
   const nextDue = Object.values(store.progress(lid).items).map((r) => r.srs.due).filter((d) => d && d > dayKey()).sort()[0];
   const young = isYoung(learner);
-  const need = (n) => (v.met.length >= n ? null : 'Opens after your first lesson.');
+  const open = v.met.length >= 4;
+  const lockedNote = 'Opens after your first lesson.';
   return html`<${Shell} active="practise">
-    <${PageHead} eyebrow="Practise" title="Keep it, use it." lede="Review brings phrases back just before you would forget them. The other sessions train one skill at a time, using only what you have met."/>
-    <${Section} title="Review">
-      <div class="list"><${LRow} href=${due.length ? '#/review' : null} icon="practise" dark=${!!due.length} title=${due.length ? `${due.length} ${due.length === 1 ? 'phrase' : 'phrases'} due` : 'Nothing due right now'}
-        detail=${due.length ? 'Each one is practised through the skill you are weakest at for it.' : nextDue ? `Next review: ${nextDue === addDay(dayKey()) ? 'tomorrow' : nextDue}.` : 'Phrases come back for review the day after you first meet them.'} meta=${due.length ? `${Math.max(1, Math.round(Math.min(due.length, 10) * 20 / 60))} min` : null}/></div>
+    <div class="top"></div>
+    <${Title} title="Practise" sub="Bring phrases back before they fade, or train one skill at a time."/>
+    <div style="margin-top:24px">
+      ${due.length ? html`<section class="review-card" aria-label="Review">
+          <h2 class="t-h2">${due.length} ${due.length === 1 ? 'phrase' : 'phrases'} to review</h2>
+          <p class="t-small">Each one comes back through the skill you find hardest for it. About ${Math.max(1, Math.round((Math.min(due.length, 10) * 20) / 60))} min.</p>
+          <${Button} size="l" full href="#/review">Start review<//></section>`
+        : html`<section class="review-card empty" aria-label="Review"><h2 class="t-h2">Nothing to review today</h2>
+          <p class="t-small">${nextDue ? `Your next review is ${nextDue === addDays(dayKey(), 1) ? 'tomorrow' : 'on ' + new Date(nextDue + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}.` : 'Phrases come back for review the day after you first meet them.'}</p></section>`}
+    </div>
+    <${Section} title="One skill at a time">
+      <${Group}>
+        <${Item} href=${open ? '#/practise/listening' : null} locked=${!open} icon="headphones" title="Listening" detail=${open ? 'Hear phrases at normal and slow speed.' : lockedNote}/>
+        <${Item} href=${open ? '#/practise/speaking' : null} locked=${!open} icon="mic" tone=${open ? 'saffron' : null} title="Speaking from memory" detail=${open ? 'See the English, say it, then hear it.' : lockedNote}/>
+        ${!young ? html`<${Item} href=${sentences.length >= 2 ? '#/practise/building' : null} locked=${sentences.length < 2} icon="grammar" title="Building sentences" detail=${sentences.length >= 2 ? 'Put the words in order.' : 'Opens after the lesson How are you?'}/>
+        <${Item} href=${open ? '#/practise/recall' : null} locked=${!open} icon="keyboard" title="Writing from memory" detail=${open ? `Type the ${pack.name()} for an English cue.` : lockedNote}/>` : null}
+        <${Item} href="#/pronounce" icon="tone" title="Tone studio" detail="Compare your pitch with a reference."/>
+      <//>
     <//>
-    <${Section} title="Skills">
-      <div class="list">
-        <${LRow} href=${need(4) ? null : '#/practise/listening'} locked=${!!need(4)} icon="headphones" title="Listening" detail=${need(4) || 'Hear phrases at normal and slower speed and choose the meaning.'}/>
-        <${LRow} href=${need(4) ? null : '#/practise/speaking'} locked=${!!need(4)} icon="mic" title="Speaking from memory" detail=${need(4) || 'See the English, say the Igbo, then hear it.'}/>
-        ${!young ? html`<${LRow} href=${sentences.length >= 2 ? '#/practise/building' : null} locked=${sentences.length < 2} icon="grammar" title="Building sentences" detail=${sentences.length >= 2 ? 'Put the words of sentences you know in order.' : 'Opens after the lesson How are you?'}/>
-        <${LRow} href=${need(4) ? null : '#/practise/recall'} locked=${!!need(4)} icon="keyboard" title="Writing from memory" detail=${need(4) || 'Type the Igbo for an English prompt.'}/>` : null}
-        <${LRow} href="#/pronounce" icon="tone" title="Pronunciation Studio" detail="Vowels, tone and rhythm, with your voice beside the model."/>
-      </div>
-    <//>
+    ${!young ? html`<${Section} title="Look things up">
+      <${Group}>
+        <${Item} href="#/words" icon="words" title="Words" detail=${v.met.length ? `${v.met.length} met so far, and every word in the course` : 'Every word in the course, with audio'}/>
+        <${Item} href="#/grammar" icon="book" title="How the language works" detail="Short grammar notes with examples"/>
+      <//>
+    <//>` : null}
   <//>`;
 }
-const addDay = (k) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + 1); return dayKey(d.getTime()); };
 
-// ---------- Pronunciation Studio ----------
-const W = 340, H = 140, PADX = 14;
+// ---------- Tone studio ----------
+const W = 340, H = 150, PADX = 14;
 function path(c, dur) {
   if (!c || !c.points.length) return '';
   let d = '', pen = false;
@@ -55,57 +66,52 @@ export function Studio({ learner, itemId }) {
 }
 
 function StudioList({ learner }) {
-  const sets = C.sounds;
   const v = vocabulary(learner.id);
   const learned = v.met.filter((id) => item(id) && item(id).type !== 'word' && !item(id).toneMarked).slice(0, 8);
   return html`<${Shell} active="practise">
-    <${Back} href="#/practise" label="Practise"/>
-    <${PageHead} eyebrow="Pronunciation Studio" title="Sounds and tone." lede="Hear a reference, record yourself and compare the two pitch lines. It shows how your pitch moves. It does not score your pronunciation."/>
-    ${sets.map((s) => {
+    <${Top} back="#/practise" backLabel="Practise"/>
+    <${Title} title="Tone studio" sub="Hear a word, record yourself, and see both pitch lines. It shows how your pitch moves. It doesn't score you."/>
+    ${C.sounds.map((s) => {
       const rows = s.fromLearned ? learned.map((id) => ({ label: item(id).en, item: id })) : s.rows;
-      return html`<${Section} title=${s.title}><p class="small">${s.summary}</p>
-        ${rows.length ? html`<div class="list">${rows.map((r) => { const it = item(r.item); return html`<${LRow} href=${'#/pronounce/' + r.item} icon=${html`<span class="lesson-n" style="font-family:var(--serif);font-size:17px" lang="ig">${s.id === 'vowels' ? r.label : html`<${Icon} name="tone" size=${18}/>`}</span>`} title=${html`<span class="ig ig-s" lang="ig">${it.toneMarked || it.ig}</span>`} detail=${s.tone ? `${it.en} · ${r.label}` : it.en}/>`; })}</div>`
-          : html`<p class="tiny">Phrases appear here as you learn them.</p>`}
+      return html`<${Section} title=${s.title} note=${s.summary}>
+        ${rows.length ? html`<${Group}>${rows.map((r) => { const it = item(r.item); return html`<${Item} href=${'#/pronounce/' + r.item}
+            icon=${html`<span class="item-ico" lang=${LANG()} style="font-weight:700;font-size:17px">${s.tone ? html`<${Icon} name="tone" size=${20}/>` : s.fromLearned ? html`<${Icon} name="speaker" size=${20}/>` : r.label}</span>`}
+            title=${it.toneMarked || it.ig} lang=${LANG()} detail=${s.tone ? `${it.en}, ${r.label}` : it.en}/>`; })}<//>`
+          : html`<p class="t-tiny">Phrases appear here as you learn them.</p>`}
       <//>`;
     })}
   <//>`;
 }
 
 function StudioWord({ learner, itemId }) {
-  const sets = C.sounds;
   const it = item(itemId);
   const ref = clip.item(it.id);
   const refSt = useClip(ref);
   const [refC, setRefC] = useState(null), [mine, setMine] = useState(null), [rate, setRate] = useState(1);
   useEffect(() => { setMine(null); setRefC(null); clipContour(ref).then(setRefC).catch(() => setRefC(null)); }, [itemId]);
   const dur = Math.max(refC ? refC.duration : 0, mine && mine.contour ? mine.contour.duration : 0, 0.4);
-  const set = sets.find((s) => s.rows.some((r) => r.item === itemId));
+  const set = C.sounds.find((s) => s.rows.some((r) => r.item === itemId));
   const pitch = can('pitch');
   const noRef = refSt.status === 'unavailable';
   return html`<${Shell} active="practise" narrow>
-    <${Back} href="#/pronounce" label="Pronunciation Studio"/>
-    <div class="studio-word">
-      <p class="ig ig-xl" lang="ig">${it.toneMarked || it.ig}</p>
-      <p class="en en-l">${it.en}</p>
-      ${it.syllables ? html`<div class="syllables" aria-label="Syllables">${it.syllables.map((s, i) => html`<span lang="ig">${s}<small>${({ H: 'high', L: 'low', D: 'step' })[it.tones[i]]}</small></span>`)}</div>` : null}
-      <div class="status-line" style="justify-content:center"><${ContentTag} item=${it}/>${it.source ? html`<span class="tag tag-ok">Tones from cited source</span>` : null}${refSt.status && !noRef ? html`<${AudioTag} status=${refSt.status}/>` : null}</div>
-    </div>
-    <div class="audio-row center-row"><${Play} clip=${ref} big rate=${rate} label="Play reference" showStatus=${false}/><${Speed} rate=${rate} onChange=${setRate}/></div>
-    <figure class="stack-s" style="margin:0">
-      <svg class="contour" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label="Pitch lines for the reference and your recording">
-        <line x1=${PADX} x2=${W - PADX} y1=${H / 2} y2=${H / 2} stroke="#DEDACF" stroke-dasharray="3 5"/>
-        <text x=${PADX} y="16" font-size="9" fill="#5E5B52" font-family="Noto Sans" letter-spacing=".06em">HIGHER</text><text x=${PADX} y=${H - 8} font-size="9" fill="#5E5B52" font-family="Noto Sans" letter-spacing=".06em">LOWER</text>
-        ${refC ? html`<path d=${path(refC, dur)} fill="none" stroke="#173D32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : null}
-        ${mine && mine.contour ? html`<path d=${path(mine.contour, dur)} fill="none" stroke="#A4472A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>` : null}
+    <${Top} back="#/pronounce" backLabel="Tone studio"/>
+    <div class="studio-word"><${Phrase} id=${itemId} size=${[...(it.toneMarked || it.ig)].length <= 8 ? 'xxl' : 'xl'} center/>${it.source ? html`<p class="t-tiny">Tones from ${it.source.split(';')[0]}</p>` : null}</div>
+    <div class="listen-row" style="margin:12px 0 20px"><${Play} clip=${ref} big rate=${rate} label="Play the reference"/><${Speed} rate=${rate} onChange=${setRate}/></div>
+    <figure style="display:grid;gap:10px">
+      <svg class="contour" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label="Pitch of the reference and of your recording">
+        <line x1=${PADX} x2=${W - PADX} y1=${H / 2} y2=${H / 2} stroke="#D6DAE5" stroke-dasharray="3 6"/>
+        <text x=${PADX} y="18" font-size="11" fill="#626A8A" font-family="Onest, sans-serif">Higher</text><text x=${PADX} y=${H - 10} font-size="11" fill="#626A8A" font-family="Onest, sans-serif">Lower</text>
+        ${refC ? html`<path class="c-ref tl-path draw" d=${path(refC, dur)} pathLength="1" style="stroke-width:4"/>` : null}
+        ${mine && mine.contour ? html`<path class="c-you tl-path draw" d=${path(mine.contour, dur)} pathLength="1" style="stroke:var(--saffron-deep);stroke-width:3.5"/>` : null}
       </svg>
-      <figcaption class="legend"><span><i style="background:#173D32"></i>Reference</span><span><i style="background:#A4472A"></i>You</span></figcaption>
+      <figcaption class="legend"><span><i style="background:var(--indigo)"></i>Reference</span><span><i style="background:var(--saffron-deep)"></i>You</span></figcaption>
     </figure>
-    ${noRef ? html`<${Notice} tone="warn">${refSt.reason} With no reference audio there is no line to compare against.${it.tones ? ' The tone pattern above is from a published source.' : ''}<//>`
-      : html`<p class="small">The reference is a <strong>provisional AI voice</strong>; its tones have not been checked by a native speaker. Treat the line as a guide.</p>`}
+    <div style="margin:18px 0">${noRef ? html`<${Notice} tone="warn">${refSt.reason} Without reference audio there's no line to compare.${it.tones ? ' The tone pattern above is from a published source.' : ''}<//>`
+      : html`<p class="t-small center-text">The reference is a stand-in AI voice. Its tones haven't been checked by a native speaker, so treat the line as a guide.</p>`}</div>
     ${pitch.available ? html`<${Mic} label="Tap and say it" onResult=${setMine}/>` : html`<${Notice} tone="warn">${pitch.reason}<//>`}
-    ${mine ? html`<div class="row center-row"><${MyVoice} url=${mine.url}/></div>
-      <p class="small" style="text-align:center">${mine.contour && mine.contour.voiced > 8 ? 'Look at where each line rises and falls, not at small wobbles. Both lines are drawn relative to each speaker\'s own voice range.' : 'The pitch line could not be traced from that recording. Try again a little closer to the microphone.'}</p>` : null}
-    ${set && set.rows.length > 1 ? html`<${Section} title=${set.title}><div class="set-grid">${set.rows.map((r) => { const x = item(r.item); return html`<a class=${'set-cell' + (r.item === itemId ? ' on' : '')} href=${'#/pronounce/' + r.item} aria-current=${r.item === itemId ? 'true' : undefined}><span class="ig" lang="ig">${x.toneMarked || x.ig}</span><small>${x.en}</small></a>`; })}</div><//>` : null}
-    <p class="tiny">This is not a pronunciation score. Pitch similarity alone cannot judge pronunciation, and no automatic Igbo speech assessment has been validated. A native speaker is the judge.</p>
+    ${mine ? html`<div class="rowc" style="margin-top:12px"><${MyVoice} url=${mine.url}/></div>
+      <p class="t-small center-text">${mine.contour && mine.contour.voiced > 8 ? "Look at where each line rises and falls, not at small wobbles. Both lines are relative to each speaker's own range." : "The pitch couldn't be traced from that recording. Try again a little closer to the microphone."}</p>` : null}
+    ${set && set.rows.length > 1 ? html`<${Section} title=${set.title}><div class="set-grid">${set.rows.map((r) => { const x = item(r.item); return html`<a class=${'set-cell' + (r.item === itemId ? ' on' : '')} href=${'#/pronounce/' + r.item} aria-current=${r.item === itemId ? 'true' : undefined}><span lang=${LANG()}>${x.toneMarked || x.ig}</span><small>${x.en}</small></a>`; })}</div><//>` : null}
+    <p class="t-tiny" style="margin-top:24px">This isn't a pronunciation score. Pitch alone can't judge pronunciation, and no automatic ${pack.name()} speech assessment has been validated. A native speaker is the judge.</p>
   <//>`;
 }

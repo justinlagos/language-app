@@ -1,0 +1,126 @@
+{
+ "note": "Optional proficiency check. Items rise in difficulty. It stops early after three misses in a row.",
+ "items": [
+  {
+   "id": "d1",
+   "skill": "listen",
+   "item": "bawo_ni",
+   "options": [
+    "Hello, how are you?",
+    "Thank you",
+    "Goodbye"
+   ],
+   "answer": 0,
+   "unit": "u1l1"
+  },
+  {
+   "id": "d2",
+   "skill": "read",
+   "item": "e_se",
+   "options": [
+    "Please",
+    "Thank you",
+    "Sorry"
+   ],
+   "answer": 1,
+   "unit": "u1l1"
+  },
+  {
+   "id": "d3",
+   "skill": "listen",
+   "item": "se_daadaa_ni",
+   "options": [
+    "Are you well?",
+    "Where are you going?",
+    "What is your name?"
+   ],
+   "answer": 0,
+   "unit": "u1l2"
+  },
+  {
+   "id": "d4",
+   "skill": "listen",
+   "item": "e_ku_irole",
+   "options": [
+    "Good morning",
+    "Good afternoon",
+    "Good evening"
+   ],
+   "answer": 2,
+   "unit": "u1l3"
+  },
+  {
+   "id": "d5",
+   "skill": "listen",
+   "item": "ki_ni_oruko_re",
+   "options": [
+    "What is your name?",
+    "Where do you live?",
+    "What do you want?"
+   ],
+   "answer": 0,
+   "unit": "u1l5"
+  },
+  {
+   "id": "d6",
+   "skill": "listen",
+   "item": "nibo_ni_o_n_gbe",
+   "options": [
+    "When did you arrive?",
+    "Where do you live?",
+    "Who is that?"
+   ],
+   "answer": 1,
+   "unit": "u1l6"
+  },
+  {
+   "id": "d7",
+   "skill": "listen",
+   "item": "e_ma_binu",
+   "options": [
+    "Sorry",
+    "I don’t know",
+    "It is late"
+   ],
+   "answer": 0,
+   "unit": "u1l7"
+  },
+  {
+   "id": "d8",
+   "skill": "listen",
+   "item": "ko_ye_mi",
+   "options": [
+    "I don't understand",
+    "I am hungry",
+    "I am coming"
+   ],
+   "answer": 0,
+   "unit": "u1l7"
+  },
+  {
+   "id": "d9",
+   "skill": "construct",
+   "item": "daadaa_ni_e_se",
+   "unit": "u1l2"
+  },
+  {
+   "id": "d10",
+   "skill": "recall",
+   "item": "e_se",
+   "unit": "u1l1"
+  },
+  {
+   "id": "d11",
+   "skill": "construct",
+   "item": "mo_n_gbe_ni_eko",
+   "unit": "u1l6"
+  },
+  {
+   "id": "d12",
+   "skill": "speak",
+   "item": "se_daadaa_ni",
+   "prompt": "Someone asks you: Ṣé dáadáa ni? Answer out loud, without help.",
+   "unit": "u1l2"
+  }
+ ]
+}

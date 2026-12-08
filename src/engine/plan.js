@@ -1,5 +1,5 @@
 // What the learner should do next: lesson availability, review sets and the daily plan.
-import { C, lesson, unit, isBuilt, unitLessons, item } from './content.js';
+import { C, lesson, unit, isBuilt, unitLessons, item, pack } from './content.js';
 import { store } from '../core/store.js';
 import { lessonState, dueItems, reviewSkill, profile, vocabulary, SKILLS } from './learner.js';
 import { buildLesson, meaningOptions, tiles, rng, shuffle, isYoung } from './builder.js';
@@ -49,7 +49,7 @@ export function reviewSet(learner, max = 10) {
   return ids.map((id, i) => {
     const sk = reviewSkill(lid, id, { young });
     const key = `rev:${id}:${i}`;
-    if (sk === 'tone') { const others = ['akwa_cry', 'akwa_cloth', 'akwa_egg', 'akwa_bed'].filter((x) => x !== id); return { key, type: 'tone', pair: shuffle([id, others[Math.floor(r() * 3)]], r), ask: id, review: true }; }
+    if (sk === 'tone') { const others = (pack.sounds().toneSet || []).filter((x) => x !== id && item(x)); if (others.length) return { key, type: 'tone', pair: shuffle([id, others[Math.floor(r() * others.length)]], r), ask: id, review: true }; }
     if (sk === 'construct') return { key, type: 'build', item: id, tiles: tiles(id, r), review: true };
     if (sk === 'recall') return young ? { key, type: 'listen', item: id, options: meaningOptions(id, r), review: true } : { key, type: 'type', item: id, review: true };
     if (sk === 'speak') return { key, type: 'speak', item: id, answerFirst: !young, young, review: true };

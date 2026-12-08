@@ -1,0 +1,466 @@
+{
+ "language": "yo",
+ "note": "AI-assisted draft in Standard Yoruba. Every item needs native-speaker review before publication. Tone marks follow standard orthography. The eight tone-set words are from the cited sources.",
+ "defaults": {
+  "dialect": "standard",
+  "voice": "f1",
+  "validation": {
+   "status": "draft",
+   "by": "ai",
+   "reviewer": null,
+   "reviewedAt": null
+  }
+ },
+ "items": [
+  {
+   "id": "bawo_ni",
+   "yo": "Báwo ni?",
+   "en": "Hello, how are you?",
+   "type": "phrase",
+   "lit": "How is it?",
+   "note": "The everyday greeting. The usual answer is Dáadáa ni."
+  },
+  {
+   "id": "e_kaabo",
+   "yo": "Ẹ káàbọ̀",
+   "en": "Welcome",
+   "type": "phrase",
+   "note": "Said to someone arriving. Ẹ shows respect. To a friend or a child: Káàbọ̀."
+  },
+  {
+   "id": "e_se",
+   "yo": "Ẹ ṣé",
+   "en": "Thank you",
+   "type": "phrase",
+   "accept": [
+    "Ẹ ṣeun"
+   ],
+   "grammar": "g_respect",
+   "note": "Respectful: to an elder, or to more than one person. Also Ẹ ṣeun."
+  },
+  {
+   "id": "o_se",
+   "yo": "O ṣé",
+   "en": "Thank you (to a friend)",
+   "type": "phrase",
+   "accept": [
+    "O ṣeun"
+   ],
+   "grammar": "g_respect",
+   "note": "To a friend, or someone younger than you."
+  },
+  {
+   "id": "beeni",
+   "yo": "Bẹ́ẹ̀ ni",
+   "en": "Yes",
+   "type": "phrase",
+   "pic": "yes"
+  },
+  {
+   "id": "rara",
+   "yo": "Rárá",
+   "en": "No",
+   "type": "word",
+   "pic": "no"
+  },
+  {
+   "id": "se_daadaa_ni",
+   "yo": "Ṣé dáadáa ni?",
+   "en": "Are you well?",
+   "type": "sentence",
+   "lit": "Is it fine?",
+   "grammar": "g_questions"
+  },
+  {
+   "id": "daadaa_ni",
+   "yo": "Dáadáa ni",
+   "en": "I'm fine",
+   "type": "phrase",
+   "lit": "It is fine",
+   "grammar": "g_ni",
+   "note": "The everyday answer to Báwo ni?"
+  },
+  {
+   "id": "se_alaafia_ni",
+   "yo": "Ṣé àlàáfíà ni?",
+   "en": "Is all well?",
+   "type": "sentence",
+   "lit": "Is it peace?",
+   "grammar": "g_questions",
+   "note": "Àlàáfíà means peace, or good health."
+  },
+  {
+   "id": "alaafia_ni",
+   "yo": "Àlàáfíà ni",
+   "en": "All is well",
+   "type": "phrase",
+   "lit": "It is peace",
+   "grammar": "g_ni"
+  },
+  {
+   "id": "a_dupe",
+   "yo": "A dúpẹ́",
+   "en": "We give thanks",
+   "type": "phrase",
+   "note": "A common reply when someone asks after you: all is well, thank God."
+  },
+  {
+   "id": "daadaa_ni_e_se",
+   "yo": "Dáadáa ni, ẹ ṣé",
+   "en": "I'm fine, thank you",
+   "type": "sentence",
+   "parts": [
+    "daadaa_ni",
+    "e_se"
+   ]
+  },
+  {
+   "id": "e_kaaaro",
+   "yo": "Ẹ káàárọ̀",
+   "en": "Good morning",
+   "type": "phrase",
+   "pic": "sunrise",
+   "grammar": "g_respect",
+   "note": "To an elder or several people. To a friend: Káàárọ̀."
+  },
+  {
+   "id": "e_kaasan",
+   "yo": "Ẹ káàsán",
+   "en": "Good afternoon",
+   "type": "phrase",
+   "pic": "sun",
+   "note": "To a friend: Káàsán."
+  },
+  {
+   "id": "e_ku_irole",
+   "yo": "Ẹ kú ìrọ̀lẹ́",
+   "en": "Good evening",
+   "type": "phrase",
+   "pic": "sunset",
+   "accept": [
+    "Ẹ kúùrọ̀lẹ́"
+   ]
+  },
+  {
+   "id": "o_daaaro",
+   "yo": "Ó dàárọ̀",
+   "en": "Good night",
+   "type": "phrase",
+   "lit": "Until morning"
+  },
+  {
+   "id": "o_dabo",
+   "yo": "Ó dàbọ̀",
+   "en": "Goodbye",
+   "type": "phrase"
+  },
+  {
+   "id": "se_o_sun_daadaa",
+   "yo": "Ṣé o sùn dáadáa?",
+   "en": "Did you sleep well?",
+   "type": "sentence",
+   "grammar": "g_questions",
+   "note": "A morning question, often asked at home."
+  },
+  {
+   "id": "mo_sun_daadaa",
+   "yo": "Mo sùn dáadáa",
+   "en": "I slept well",
+   "type": "sentence"
+  },
+  {
+   "id": "beeni_mo_sun_daadaa",
+   "yo": "Bẹ́ẹ̀ ni, mo sùn dáadáa",
+   "en": "Yes, I slept well",
+   "type": "sentence",
+   "parts": [
+    "beeni",
+    "mo_sun_daadaa"
+   ]
+  },
+  {
+   "id": "ewe",
+   "yo": "ewé",
+   "en": "leaf",
+   "type": "word"
+  },
+  {
+   "id": "eja",
+   "yo": "ẹja",
+   "en": "fish",
+   "type": "word"
+  },
+  {
+   "id": "owo",
+   "yo": "owó",
+   "en": "money",
+   "type": "word"
+  },
+  {
+   "id": "omo",
+   "yo": "ọmọ",
+   "en": "child",
+   "type": "word"
+  },
+  {
+   "id": "ose",
+   "yo": "ọṣẹ",
+   "en": "soap",
+   "type": "word"
+  },
+  {
+   "id": "oko_husband",
+   "yo": "ọkọ",
+   "en": "husband",
+   "type": "word",
+   "toneMarked": "ọkọ",
+   "tones": [
+    "M",
+    "M"
+   ],
+   "syllables": [
+    "ọ",
+    "kọ"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "oko_vehicle",
+   "yo": "ọkọ̀",
+   "en": "vehicle (car or boat)",
+   "type": "word",
+   "toneMarked": "ọkọ̀",
+   "tones": [
+    "M",
+    "L"
+   ],
+   "syllables": [
+    "ọ",
+    "kọ̀"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "oko_hoe",
+   "yo": "ọkọ́",
+   "en": "hoe",
+   "type": "word",
+   "toneMarked": "ọkọ́",
+   "tones": [
+    "M",
+    "H"
+   ],
+   "syllables": [
+    "ọ",
+    "kọ́"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "oko_spear",
+   "yo": "ọ̀kọ̀",
+   "en": "spear",
+   "type": "word",
+   "toneMarked": "ọ̀kọ̀",
+   "tones": [
+    "L",
+    "L"
+   ],
+   "syllables": [
+    "ọ̀",
+    "kọ̀"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "igba_calabash",
+   "yo": "igbá",
+   "en": "calabash",
+   "type": "word",
+   "toneMarked": "igbá",
+   "tones": [
+    "M",
+    "H"
+   ],
+   "syllables": [
+    "i",
+    "gbá"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "igba_time",
+   "yo": "ìgbà",
+   "en": "time, period",
+   "type": "word",
+   "toneMarked": "ìgbà",
+   "tones": [
+    "L",
+    "L"
+   ],
+   "syllables": [
+    "ì",
+    "gbà"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "igba_200",
+   "yo": "igba",
+   "en": "two hundred",
+   "type": "word",
+   "toneMarked": "igba",
+   "tones": [
+    "M",
+    "M"
+   ],
+   "syllables": [
+    "i",
+    "gba"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "igba_garden_egg",
+   "yo": "ìgbá",
+   "en": "garden egg",
+   "type": "word",
+   "toneMarked": "ìgbá",
+   "tones": [
+    "L",
+    "H"
+   ],
+   "syllables": [
+    "ì",
+    "gbá"
+   ],
+   "source": "UCLA Phonetics Lab Archive, Yoruba word list (1972), items 63 to 69; Yorùbá Yé Mi, COERLL, University of Texas at Austin (2011), tone practice appendix"
+  },
+  {
+   "id": "oruko",
+   "yo": "orúkọ",
+   "en": "name",
+   "type": "word"
+  },
+  {
+   "id": "oruko_mi",
+   "yo": "orúkọ mi",
+   "en": "my name",
+   "type": "phrase",
+   "grammar": "g_possessive"
+  },
+  {
+   "id": "oruko_re",
+   "yo": "orúkọ rẹ",
+   "en": "your name",
+   "type": "phrase",
+   "grammar": "g_possessive"
+  },
+  {
+   "id": "ki_ni_oruko_re",
+   "yo": "Kí ni orúkọ rẹ?",
+   "en": "What is your name?",
+   "type": "sentence",
+   "grammar": "g_questions"
+  },
+  {
+   "id": "oruko_mi_ni_ade",
+   "yo": "Orúkọ mi ni Adé",
+   "en": "My name is Adé",
+   "type": "sentence",
+   "grammar": "g_ni",
+   "frame": "Orúkọ mi ni {name}",
+   "slot": "name"
+  },
+  {
+   "id": "oruko_mi_ni_tolu",
+   "yo": "Orúkọ mi ni Tolú",
+   "en": "My name is Tolú",
+   "type": "sentence",
+   "grammar": "g_ni"
+  },
+  {
+   "id": "inu_mi_dun",
+   "yo": "Inú mi dùn láti pàdé rẹ",
+   "en": "Nice to meet you",
+   "type": "sentence",
+   "lit": "My inside is sweet to meet you"
+  },
+  {
+   "id": "ni",
+   "yo": "ní",
+   "en": "in, at",
+   "type": "word"
+  },
+  {
+   "id": "nibo_ni_o_n_gbe",
+   "yo": "Níbo ni o ń gbé?",
+   "en": "Where do you live?",
+   "type": "sentence",
+   "grammar": "g_progressive"
+  },
+  {
+   "id": "mo_n_gbe_ni_london",
+   "yo": "Mo ń gbé ní London",
+   "en": "I live in London",
+   "type": "sentence",
+   "grammar": "g_progressive",
+   "frame": "Mo ń gbé ní {place}",
+   "slot": "place"
+  },
+  {
+   "id": "mo_n_gbe_ni_eko",
+   "yo": "Mo ń gbé ní Èkó",
+   "en": "I live in Lagos",
+   "type": "sentence",
+   "grammar": "g_progressive",
+   "note": "Èkó is the Yoruba name for Lagos."
+  },
+  {
+   "id": "mo_wa_lati_ibadan",
+   "yo": "Mo wá láti Ìbàdàn",
+   "en": "I come from Ibadan",
+   "type": "sentence"
+  },
+  {
+   "id": "e_joo",
+   "yo": "Ẹ jọ̀ọ́",
+   "en": "Please",
+   "type": "phrase",
+   "accept": [
+    "Ẹ jọ̀wọ́"
+   ],
+   "note": "Also written Ẹ jọ̀wọ́."
+  },
+  {
+   "id": "e_ma_binu",
+   "yo": "Ẹ má bínú",
+   "en": "Sorry",
+   "type": "phrase",
+   "lit": "Don't be upset",
+   "grammar": "g_respect",
+   "note": "Respectful. To a friend: Má bínú."
+  },
+  {
+   "id": "ko_si_isoro",
+   "yo": "Kò sí ìṣòro",
+   "en": "No problem",
+   "type": "sentence",
+   "lit": "There is no problem"
+  },
+  {
+   "id": "o_ye_mi",
+   "yo": "Ó yé mi",
+   "en": "I understand",
+   "type": "sentence",
+   "lit": "It is clear to me"
+  },
+  {
+   "id": "ko_ye_mi",
+   "yo": "Kò yé mi",
+   "en": "I don't understand",
+   "type": "sentence",
+   "lit": "It is not clear to me"
+  }
+ ]
+}
