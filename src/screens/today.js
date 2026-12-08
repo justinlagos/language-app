@@ -9,6 +9,7 @@ import { isYoung } from '../engine/builder.js';
 import { store } from '../core/store.js';
 import { hour, now, dayKey, daysBetween } from '../core/clock.js';
 import { can } from '../speech/registry.js';
+import { voiceIssue } from '../speech/voice.js';
 import { REASON_TEXT } from '../engine/check.js';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -17,8 +18,9 @@ const greetEn = (h) => (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'G
 
 export function VoiceNotice() {
   const tts = can('tts');
-  if (tts.available) return null;
-  return html`<${Notice} tone="warn"><strong>Voice is not connected.</strong> ${tts.reason} Lessons still work: phrases are shown as text, and listening exercises switch to reading. <a href="#/settings/status">Details</a><//>`;
+  const issue = voiceIssue();
+  if (tts.available && !issue) return null;
+  return html`<${Notice} tone="warn"><strong>${issue ? 'Voice is unavailable.' : 'Voice is not connected.'}</strong> ${issue || tts.reason} Lessons still work: phrases are shown as text, and listening exercises switch to reading. <a href="#/settings/status">Details</a><//>`;
 }
 
 export function Today({ learner }) {

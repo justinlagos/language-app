@@ -17,7 +17,7 @@ export function Player({ acts, learner, start = 0, onStep, onFinish, exitTo = '#
   const results = useRef([]);
   const t0 = useRef(Date.now());
   const young = isYoung(learner);
-  useEffect(() => { const ids = acts.slice(i, i + 3).map((a) => a.item).filter(Boolean).map(clip.item); prefetch(ids); }, [i]);
+  useEffect(() => { const ids = acts.slice(i, i + 2).map((a) => a.item).filter(Boolean).map(clip.item); prefetch(ids); }, [i]);
   useEffect(() => () => stopVoice(), []);
   const done = (r) => {
     stopVoice();

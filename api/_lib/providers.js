@@ -58,12 +58,13 @@ const elevenlabs = {
           last = `${r.status} ${(await r.text()).slice(0, 300)}`;
           // Logged without the key, so refusals can be diagnosed.
           console.warn(`elevenlabs refused voice=${voiceId} model=${model}: ${last}`);
-          if (r.status === 401) return { ok: false, error: 'bad_key', detail: last };
+          if (r.status === 401) return { ok: false, error: /unusual_activity|Free Tier/i.test(last) ? 'provider_restricted' : 'bad_key', detail: last };
+          if (r.status === 429) { await new Promise((w) => setTimeout(w, 1200)); continue; }
           if (r.status === 402 || /paid_plan_required/.test(last)) { refused.add(voiceId); break; }
         } catch (e) { last = String(e).slice(0, 200); }
       }
     }
-    return { ok: false, error: 'provider_failed', detail: last };
+    return { ok: false, error: /concurrent_limit|rate_limit/.test(last) ? 'busy' : 'provider_failed', detail: last };
   }
 };
 

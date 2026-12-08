@@ -9,7 +9,7 @@ import { record, recordSpeech, expose, setLesson } from '../engine/learner.js';
 import { store } from '../core/store.js';
 import { go } from '../core/router.js';
 import { now } from '../core/clock.js';
-import { speak, stop as stopVoice, getClip } from '../speech/voice.js';
+import { speak, stop as stopVoice, getClip, peekClip } from '../speech/voice.js';
 
 export function Welcome() {
   const learners = store.learners();
@@ -164,10 +164,10 @@ function DiscoveryItem({ di, r, onAnswer }) {
   const [rec, setRec] = useState(null);
   const [noVoice, setNoVoice] = useState(false);
   const t = useMemo(() => (di.skill === 'construct' ? tiles(di.item, r) : []), []);
-  useMemo(() => { if (di.skill === 'listen') getClip(clip.item(di.item)).then((c) => c.status === 'unavailable' && setNoVoice(true)); }, []);
+  useMemo(() => { if (di.skill === 'listen' && peekClip(clip.item(di.item)).status === 'unavailable') setNoVoice(true); }, []);
   if (di.skill === 'listen' || di.skill === 'read') return html`<div class="stack-l">
     <p class="eyebrow accent">${di.skill === 'listen' && !noVoice ? 'Listen' : 'Read'}</p><h1 class="d-m">What does this mean?</h1>
-    ${di.skill === 'listen' && !noVoice ? html`<div class="audio-row center-row"><${Play} clip=${clip.item(di.item)} big autoplay label="Play"/></div>` : html`<${Phrase} id=${di.item} showEn=${false} size="xl"/>`}
+    ${di.skill === 'listen' && !noVoice ? html`<div class="audio-row center-row"><${Play} clip=${clip.item(di.item)} big autoplay label="Play" onPlayed=${(o) => o.status === 'unavailable' && setNoVoice(true)}/></div>` : html`<${Phrase} id=${di.item} showEn=${false} size="xl"/>`}
     ${noVoice && di.skill === 'listen' ? html`<p class="small">No voice is connected, so this is shown as text.</p>` : null}
     <div class="choices">${di.options.map((o, k) => html`<button class=${'choice' + (picked === k ? ' sel' : '')} onClick=${() => setPicked(k)}>${o}</button>`)}
       <button class=${'choice' + (picked === -1 ? ' sel' : '')} onClick=${() => setPicked(-1)}>I don't know</button></div>

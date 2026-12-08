@@ -1,6 +1,6 @@
 import { html, useState, useEffect, useRef } from '../core/html.js';
 import { Icon } from './icons.js';
-import { speak, getClip, stop as stopVoice, outputLevel } from '../speech/voice.js';
+import { speak, getClip, peekClip, onClip, stop as stopVoice, outputLevel } from '../speech/voice.js';
 import { record, ensureMic, inputLevel } from '../speech/recorder.js';
 import { AUDIO_STATUS, CONTENT_STATUS } from '../speech/contracts.js';
 import { go } from '../core/router.js';
@@ -68,9 +68,11 @@ export function AudioTag({ status, fallback }) {
   return html`<span class=${'tag ' + (s.tone === 'ok' ? 'tag-ok' : s.tone === 'warn' ? 'tag-warn' : '')} title=${fallback ? 'Stock AI voice standing in for the intended voice. Not checked by a native speaker.' : s.label}>${fallback ? 'Stand-in voice' : s.short}</span>`;
 }
 
+// Status of a clip without generating it. Updates when the clip is played or fails.
 export function useClip(clipId) {
-  const [st, set] = useState({ status: null, reason: null, fallback: false });
-  useEffect(() => { let on = true; if (!clipId) return; getClip(clipId).then((c) => on && set({ status: c.status, reason: c.reason, fallback: c.fallbackVoice })); return () => { on = false; }; }, [clipId]);
+  const read = () => { const c = clipId ? peekClip(clipId) : { status: null }; return { status: c.status === 'pending' ? null : c.status, reason: c.reason, fallback: c.fallbackVoice }; };
+  const [st, set] = useState(read);
+  useEffect(() => { set(read()); return onClip((id) => { if (id === clipId || peekClip(clipId).status === 'unavailable') set(read()); }); }, [clipId]);
   return st;
 }
 

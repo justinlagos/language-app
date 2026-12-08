@@ -18,27 +18,63 @@ export function audioContext() {
   return ctx;
 }
 
+// Account-level problems (no provider, blocked plan, bad key) stop further requests for this visit.
+let down = null;
+const clipListeners = new Set();
+export function onClip(fn) { clipListeners.add(fn); return () => clipListeners.delete(fn); }
+export function voiceIssue() { return down; }
+const REASONS = {
+  provider_restricted: 'The voice account needs a paid plan: ElevenLabs has turned off free access for this key.',
+  bad_key: 'The voice provider rejected the key.',
+  no_provider: 'No voice provider is configured yet.',
+  provider_failed: 'The voice provider failed to respond.',
+  busy: 'The voice service is busy. Try again in a moment.',
+  unknown_clip: 'This line is not in the approved content.'
+};
+const ACCOUNT_LEVEL = ['provider_restricted', 'bad_key', 'no_provider'];
+
+// At most two requests to the voice service at once (provider plans cap concurrency).
+let active = 0; const waiting = [];
+function slot() { return new Promise((go) => { if (active < 2) { active++; go(); } else waiting.push(go); }); }
+function release() { active--; const n = waiting.shift(); if (n) { active++; n(); } }
+
+// What is known about a clip without requesting it. Audio is only generated when played.
+export function peekClip(id) {
+  const done = cache.get(id);
+  if (done && done.value) return done.value;
+  const rec = recordings().find((r) => r.clip === id);
+  if (rec) return { id, status: rec.status, provider: 'recorded' };
+  if (down) return { id, status: 'unavailable', reason: down };
+  return { id, status: 'pending' };
+}
+
 export async function getClip(id) {
-  if (cache.has(id)) return cache.get(id);
-  const p = (async () => {
+  if (cache.has(id)) return cache.get(id).promise;
+  if (down) return { id, status: 'unavailable', reason: down };
+  const entry = {};
+  entry.promise = (async () => {
     const rec = recordings().find((r) => r.clip === id);
     if (rec) return { id, status: rec.status, provider: 'recorded', url: rec.url, speaker: rec.speaker };
+    await slot();
     try {
       const r = await fetch(`/api/tts?id=${encodeURIComponent(id)}&v=${CONTENT_VERSION}`);
       if (!r.ok) {
-        let reason = 'No voice provider is configured yet.';
-        try { const j = await r.json(); if (j.error === 'bad_key') reason = 'The voice provider rejected the key.'; else if (j.error === 'provider_failed') reason = 'The voice provider failed to respond.'; else if (j.error === 'unknown_clip') reason = 'This line is not in the approved content.'; } catch (e) {}
-        return { id, status: 'unavailable', reason };
+        let code = r.status === 503 ? 'no_provider' : 'provider_failed';
+        try { const j = await r.json(); if (j.error) code = j.error; } catch (e) {}
+        const reason = REASONS[code] || REASONS.provider_failed;
+        if (ACCOUNT_LEVEL.includes(code)) down = reason;
+        return { id, status: 'unavailable', reason, code };
       }
       const blob = await r.blob();
       return { id, status: r.headers.get('X-Audio-Status') || 'provisional', provider: r.headers.get('X-Audio-Provider') || 'unknown', fallbackVoice: r.headers.get('X-Audio-Fallback-Voice') === '1', url: URL.createObjectURL(blob) };
     } catch (e) {
       return { id, status: 'unavailable', reason: navigator.onLine === false ? 'You are offline. Audio needs a connection the first time it plays.' : 'The voice service could not be reached.' };
-    }
+    } finally { if (!rec) release(); }
   })();
-  cache.set(id, p);
-  const v = await p;
-  if (v.status === 'unavailable') cache.delete(id); // try again next time
+  cache.set(id, entry);
+  const v = await entry.promise;
+  if (v.status === 'unavailable') cache.delete(id); else entry.value = v;
+  clipListeners.forEach((f) => f(id, v));
   return v;
 }
 
