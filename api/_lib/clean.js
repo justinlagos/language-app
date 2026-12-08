@@ -68,6 +68,28 @@ function speechSpan(db) {
   return [on, off];
 }
 
+function smooth(db) {
+  return db.map((_, i) => { let s = 0, c = 0; for (let j = i - 2; j <= i + 2; j++) if (j >= 0 && j < db.length) { s += db[j]; c++; } return s / c; });
+}
+
+// Alignment times for these languages land slightly early. Move the end forward to the first real
+// pause (60 ms or more below -30 dB) within 400 ms, else to the quietest point there; move the start
+// back to silence. This keeps the last syllable whole and never reaches into the next sentence.
+function snapToPauses(x, rate, cut) {
+  const db = loudness(x, rate), sm = smooth(db);
+  const e = Math.round(cut.end * 100), s = Math.round(cut.start * 100);
+  let end = -1, quietest = e, qv = Infinity;
+  for (let i = Math.max(0, e - 5); i < Math.min(sm.length - 6, e + 40); i++) {
+    if (sm[i] < qv) { qv = sm[i]; quietest = i; }
+    let run = 0; while (run < 6 && sm[i + run] < -30) run++;
+    if (run === 6) { end = i + 3; break; }
+  }
+  if (end < 0) end = quietest + 2;
+  let start = s;
+  for (let i = s; i >= Math.max(0, s - 30); i--) { start = i; if (db[i] < -40) break; }
+  return Object.assign({}, cut, { start: start / 100, end: end / 100 });
+}
+
 function plausible(text, seconds) {
   const n = syllables(text);
   return seconds >= 0.1 * n + 0.08 && seconds <= 0.45 * n + 1.2;
@@ -95,7 +117,7 @@ async function alignCut(wav, full, text) {
 
 function loudnessCut(x, rate, full, text) {
   const db = loudness(x, rate), [on, off] = speechSpan(db);
-  const sm = db.map((_, i) => { let s = 0, c = 0; for (let j = i - 2; j <= i + 2; j++) if (j >= 0 && j < db.length) { s += db[j]; c++; } return s / c; });
+  const sm = smooth(db);
   const P = syllables(text), S = syllables(full);
   const est = on + ((off - on) * P) / S, span = est - on;
   const lo = Math.round(on + Math.max(0.8 * span, P * 17)), hi = Math.round(Math.min(off, est + 0.6 * span + 20));
@@ -104,7 +126,7 @@ function loudnessCut(x, rate, full, text) {
     if (sm[i] <= sm[i - 1] && sm[i] <= sm[i + 1]) { const c = sm[i] + (12 * Math.abs(i - est)) / Math.max(span, 10); if (c < bc) { bc = c; best = i; } }
   }
   if (best < 0) best = Math.round(est);
-  return { start: Math.max(0, (on - 8) / 100), end: (best + 2) / 100, method: 'loudness' };
+  return snapToPauses(x, rate, { start: Math.max(0, (on - 8) / 100), end: (best + 2) / 100, method: 'loudness' });
 }
 
 // Returns { audio, method, seconds } or null when no cut passes the plausibility check.
@@ -118,6 +140,7 @@ async function cleanSpeech(buf, requested, spoken) {
   }
   let cut = null;
   try { cut = await alignCut(buf, spoken, requested); } catch (e) { console.warn('clean: alignment failed', String(e).slice(0, 120)); }
+  if (cut) cut = snapToPauses(w.x, w.rate, cut);
   if (!cut || !plausible(requested, cut.end - cut.start)) {
     if (cut) console.warn(`clean: alignment cut implausible ${(cut.end - cut.start).toFixed(2)}s`);
     cut = loudnessCut(w.x, w.rate, spoken, requested);
