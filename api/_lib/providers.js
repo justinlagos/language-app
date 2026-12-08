@@ -22,6 +22,9 @@ function parseMap(name, base) {
 }
 const elevenVoices = () => parseMap('ELEVENLABS_VOICE_MAP', ELEVENLABS_DEFAULT_VOICES);
 const stockVoices = () => parseMap('ELEVENLABS_STOCK_MAP', ELEVENLABS_STOCK_VOICES);
+// Which languages to name with language_code, per model.
+const LANG_CODES = { eleven_v3: ['yo'], eleven_v4: ['yo', 'ig'] };
+const langCode = (model, lang) => (LANG_CODES[model] || []).includes(lang);
 
 const elevenlabs = {
   id: 'elevenlabs',
@@ -40,7 +43,9 @@ const elevenlabs = {
     const preferred = elevenVoices()[clip.voice] || elevenVoices().f1;
     const stock = stockVoices()[clip.voice] || ELEVENLABS_LAST_RESORT;
     const voiceIds = [...new Set([preferred, stock, ELEVENLABS_LAST_RESORT])].filter((v) => !refused.has(v));
-    const models = [process.env.ELEVENLABS_MODEL, 'eleven_v3', 'eleven_multilingual_v2'].filter(Boolean);
+    // clip.model is set only by side-by-side tests (/api/tts?p=elevenlabs&m=v4). It is tried alone,
+    // with no fallback to older models, so a test hears only the model it asked for.
+    const models = clip.model ? [clip.model] : [process.env.ELEVENLABS_MODEL, 'eleven_v3', 'eleven_multilingual_v2'].filter(Boolean);
     let last = '';
     let noLangCode = false;
     for (const voiceId of voiceIds) {
@@ -50,13 +55,15 @@ const elevenlabs = {
           const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
             method: 'POST',
             headers: { 'xi-api-key': key, 'content-type': 'application/json', accept: 'audio/mpeg' },
-            // Eleven v3 lists Yoruba, so the language is stated for Yoruba lines. Igbo is not listed.
-            body: JSON.stringify(Object.assign({ text: clip.text, model_id: model }, clip.lang === 'yo' && model === 'eleven_v3' && !noLangCode ? { language_code: 'yo' } : {}))
+            // The language is stated where the model's docs list it: Eleven v3 lists Yoruba, not Igbo.
+            // Eleven v4's docs list neither, so it is tried with the code and retried without if refused.
+            body: JSON.stringify(Object.assign({ text: clip.text, model_id: model }, langCode(model, clip.lang) && !noLangCode ? { language_code: clip.lang } : {}))
           });
           if (r.ok) {
             const stand = voiceId !== preferred;
-            console.info(`elevenlabs ok voice=${voiceId} model=${model} standIn=${stand}`);
-            return { ok: true, audio: Buffer.from(await r.arrayBuffer()), model, voiceId, fallbackVoice: stand };
+            const lc = langCode(model, clip.lang) && !noLangCode ? clip.lang : 'none';
+            console.info(`elevenlabs ok voice=${voiceId} model=${model} lang_code=${lc} standIn=${stand}`);
+            return { ok: true, audio: Buffer.from(await r.arrayBuffer()), model, voiceId, fallbackVoice: stand, langCode: lc };
           }
           last = `${r.status} ${(await r.text()).slice(0, 300)}`;
           // Logged without the key, so refusals can be diagnosed.
