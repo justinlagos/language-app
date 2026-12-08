@@ -72,16 +72,44 @@ const elevenlabs = {
   }
 };
 
-// Registered so the app knows it exists. No endpoints, models or capabilities are
-// assumed: they are added when access and documentation are provided.
+// Indigenius AI (https://docs.indigenius.ai). Native Igbo and Yoruba voices through Create Studio.
+// Off unless INDIGENIUS_API_KEY is set and INDIGENIUS_TTS is "on" (first choice for Igbo and Yoruba)
+// or "test" (only when a request asks for it with &p=indigenius). Tested 8 Dec 2026: every clip
+// currently ends with a spoken line crediting Indigenius AI, so it is not switched on for lessons.
+const INDIGENIUS_VOICES = { ig: { f1: 'Igbo Female', m1: 'Igbo Male' }, yo: { f1: 'Yoruba Female', m1: 'Yoruba Male' } };
+const INDIGENIUS_LANG = { ig: ['Igbo', 'ibo'], yo: ['Yoruba', 'yor'] };
+const indigeniusMode = () => (process.env.INDIGENIUS_API_KEY ? (process.env.INDIGENIUS_TTS || 'off') : 'off');
 const indigenius = {
   id: 'indigenius',
   label: 'Indigenius AI',
   role: 'intended production partner',
-  configured: () => false,
-  capabilities: () => ({ tts: null, stt: null }),
-  status: 'pending partnership: no API access yet',
-  async synthesize() { return { ok: false, error: 'not_available' }; }
+  configured: () => indigeniusMode() === 'on',
+  testable: () => indigeniusMode() === 'test' || indigeniusMode() === 'on',
+  capabilities: () => ({ tts: indigeniusMode() !== 'off' ? { languages: ['ig', 'yo'], status: 'provisional' } : null, stt: null }),
+  get status() {
+    const m = indigeniusMode();
+    return m === 'on' ? 'active' : m === 'test' ? 'connected for testing, not used in lessons yet' : 'API access received, not switched on';
+  },
+  async synthesize(clip) {
+    const key = process.env.INDIGENIUS_API_KEY;
+    if (!key || !INDIGENIUS_LANG[clip.lang]) return { ok: false, error: 'not_available' };
+    const [language, languageCode] = INDIGENIUS_LANG[clip.lang];
+    const voice = INDIGENIUS_VOICES[clip.lang][clip.voice] || INDIGENIUS_VOICES[clip.lang].f1;
+    const api = 'https://api.indigenius.ai/v1/create-studio/text-to-speech';
+    const headers = { 'X-API-Key': key, 'content-type': 'application/json', accept: 'application/json' };
+    try {
+      const r = await fetch(api, { method: 'POST', headers, body: JSON.stringify({ content: clip.text, speed: 1, voiceId: voice, voiceName: voice, voiceGender: /Female/.test(voice) ? 'female' : 'male', provider: 'indigenius_voice_native', languageCode, language }) });
+      const made = await r.json().catch(() => ({}));
+      if (!r.ok || !made.success) { console.warn(`indigenius refused ${r.status}`); return { ok: false, error: r.status === 429 ? 'busy' : r.status === 401 ? 'bad_key' : 'provider_failed' }; }
+      const d = await (await fetch(`${api}/${made.data.id}`, { headers })).json();
+      const file = d && d.data && d.data.fileUrl;
+      if (!file) return { ok: false, error: 'provider_failed' };
+      const a = await fetch(file, { headers: { 'user-agent': 'language-app/1.0' } });
+      if (!a.ok) return { ok: false, error: 'provider_failed' };
+      return { ok: true, audio: Buffer.from(await a.arrayBuffer()), mime: 'audio/wav', model: 'indigenius_voice_native', voiceId: voice, fallbackVoice: false };
+    } catch (e) { return { ok: false, error: 'provider_failed' }; }
+  }
 };
 
-module.exports = { providers: [elevenlabs, indigenius], elevenlabs, indigenius };
+// Order matters: Indigenius is first for Igbo and Yoruba once switched on.
+module.exports = { providers: [indigenius, elevenlabs], elevenlabs, indigenius };
