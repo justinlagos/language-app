@@ -44,9 +44,11 @@ const elevenlabs = {
             body: JSON.stringify({ text: clip.text, model_id: model })
           });
           if (r.ok) {
-            return { ok: true, audio: Buffer.from(await r.arrayBuffer()), model, fallbackVoice: voiceId === ELEVENLABS_FALLBACK_VOICE };
+            return { ok: true, audio: Buffer.from(await r.arrayBuffer()), model, voiceId, fallbackVoice: voiceId === ELEVENLABS_FALLBACK_VOICE };
           }
-          last = `${r.status} ${(await r.text()).slice(0, 200)}`;
+          last = `${r.status} ${(await r.text()).slice(0, 300)}`;
+          // Logged without the key, so refusals (for example a plan limit on library voices) can be diagnosed.
+          console.warn(`elevenlabs refused voice=${voiceId} model=${model}: ${last}`);
           if (r.status === 401) return { ok: false, error: 'bad_key', detail: last };
         } catch (e) { last = String(e).slice(0, 200); }
       }

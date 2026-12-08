@@ -17,7 +17,8 @@ module.exports = async (req, res) => {
       res.setHeader('X-Audio-Status', caps.tts.status);
       res.setHeader('X-Audio-Provider', p.id);
       res.setHeader('X-Audio-Fallback-Voice', out.fallbackVoice ? '1' : '0');
-      res.setHeader('Access-Control-Expose-Headers', 'X-Audio-Status, X-Audio-Provider, X-Audio-Fallback-Voice');
+      res.setHeader('X-Audio-Model', out.model || '');
+      res.setHeader('Access-Control-Expose-Headers', 'X-Audio-Status, X-Audio-Provider, X-Audio-Fallback-Voice, X-Audio-Model');
       res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
       return res.status(200).send(out.audio);
     }
