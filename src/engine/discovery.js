@@ -67,7 +67,7 @@ export function place({ answers = [], self }) {
   const explain = {
     new: 'You will start at the beginning, hearing each phrase before you use it.',
     some: 'You will start at the beginning, and phrases you already know will move quickly.',
-    receptive: 'You understand far more than you can say. Your lessons focus on speaking: you try first, then hear it. Recognition drills for things you already know are skipped.',
+    receptive: 'You understand far more than you can say. You start on Understand to Speak: you try first, then hear it, and recognition drills for things you already know are skipped.',
     conversational: 'You can already speak some. Lessons you showed you know are marked as known, and the rest focus on speaking and accuracy.'
   }[category];
   return { category, label, explain, path, known, testedOut, listening: { ok: lisScore, n: lis.length }, production: { ok: prodScore, n: prod.length }, spoke, tookCheck };

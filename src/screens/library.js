@@ -39,10 +39,11 @@ function Entry({ id, learner }) {
 export function Words({ learner, query }) {
   const v = vocabulary(learner.id);
   const [q, setQ] = useState('');
-  const [mine, setMine] = useState(query && query.get('f') ? true : false);
+  const [f, setF] = useState(query && query.get('f') ? (['met', 'recognised', 'recalled', 'spoken'].includes(query.get('f')) ? query.get('f') : 'met') : 'all');
   const strip = (s) => norm(s).replace(/[̣̇]/g, '');
   const nq = strip(q);
-  const pool = mine ? v.met.map(item).filter(Boolean) : C.itemList;
+  const pool = f === 'all' ? C.itemList : v[f].map(item).filter(Boolean);
+  const FILTERS = [['all', 'All', C.itemList.length], ['met', 'Met', v.met.length], ['recognised', 'Recognised', v.recognised.length], ['recalled', 'Produced', v.recalled.length], ['spoken', 'Said aloud', v.spoken.length]];
   const res = nq ? pool.filter((it) => strip(it.ig).includes(nq) || it.en.toLowerCase().includes(q.toLowerCase().trim())) : pool;
   return html`<${Shell} active="practise">
     <${Top} back="#/practise" backLabel="Practise"/>
@@ -50,12 +51,12 @@ export function Words({ learner, query }) {
     <div style="display:grid;gap:12px;margin-top:20px">
       <label class="search"><${Icon} name="search" size=${20}/><span class="sr">Search</span><input type="search" value=${q} onInput=${(e) => setQ(e.target.value)} placeholder=${`Search ${pack.name()} or English`} autocomplete="off" spellcheck="false"/></label>
       <div class="chips" role="group" aria-label="Show">
-        <button class=${'chip' + (!mine ? ' on' : '')} aria-pressed=${!mine} onClick=${() => setMine(false)}>All ${C.itemList.length}</button>
-        <button class=${'chip' + (mine ? ' on' : '')} aria-pressed=${mine} onClick=${() => setMine(true)} disabled=${!v.met.length}>Met by you ${v.met.length}</button>
+        ${FILTERS.map(([id, label, n]) => html`<button class=${'chip' + (f === id ? ' on' : '')} aria-pressed=${f === id} onClick=${() => setF(id)} disabled=${id !== 'all' && !n}>${label} <span class="n">${n}</span></button>`)}
       </div>
+      ${f !== 'all' ? html`<p class="t-small">${{ met: 'Everything you have seen in a lesson.', recognised: 'You chose the right meaning when hearing or reading it.', recalled: 'You wrote it or built it from English, without options.', spoken: 'You said it before hearing the model.' }[f]}</p>` : null}
     </div>
     <div style="margin-top:8px">${res.map((it) => html`<${Entry} key=${it.id} id=${it.id} learner=${learner}/>`)}</div>
-    ${!res.length ? html`<p class="t-body" style="margin-top:16px">${mine && !v.met.length ? 'Nothing yet. Words appear here as you meet them.' : `No match for “${q}”. The list covers the words in the course so far.`}</p>` : null}
+    ${!res.length ? html`<p class="t-body" style="margin-top:16px">${f !== 'all' && !pool.length ? 'Nothing here yet. Words appear as you practise them.' : `No match for “${q}”. The list covers the words in the course so far.`}</p>` : null}
     <p class="t-tiny" style="margin-top:20px">All entries are drafts until a native speaker reviews them.</p>
   <//>`;
 }

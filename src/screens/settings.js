@@ -31,7 +31,7 @@ function SettingsMain({ learner }) {
       ${learner.kind !== 'child' ? html`<div class="field"><label for="sp">Where you live</label><input id="sp" class="input" value=${place} onInput=${(e) => setPlace(e.target.value)} onBlur=${() => store.updateLearner(learner.id, { place: place.trim() || null })}/><p class="t-tiny">Used when you practise saying where you live.</p></div>` : null}
       <${Group}>
         <${Row} title="Daily aim" detail="How long your daily plan is."><div class="seg">${[5, 10, 15, 20].map((n) => html`<button class=${learner.minutes === n ? 'on' : ''} aria-pressed=${learner.minutes === n} onClick=${() => store.updateLearner(learner.id, { minutes: n })}>${n}</button>`)}</div><//>
-        ${learner.kind !== 'child' ? html`<${Row} title="Speaking focus" detail="Try to say each phrase before you hear it, and skip drills for things you already understand. Best if you understand a lot but find it hard to reply."><${Switch} label="Speaking focus" checked=${learner.path === 'speaking-focus'} onChange=${(v) => store.updateLearner(learner.id, { path: v ? 'speaking-focus' : 'standard' })}/><//>` : null}
+        ${learner.kind !== 'child' ? html`<${Row} title="Understand to Speak" detail="For people who understand a lot but find it hard to reply. You try to say each phrase before you hear it, and drills for things you already understand are skipped."><${Switch} label="Understand to Speak" checked=${learner.path === 'speaking-focus'} onChange=${(v) => store.updateLearner(learner.id, { path: v ? 'speaking-focus' : 'standard' })}/><//>` : null}
       <//>
     <//>
     <${Section} title="Sound and motion">

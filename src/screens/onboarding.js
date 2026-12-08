@@ -133,7 +133,7 @@ function Result({ d, self, answers }) {
         <div><b>${r.listening.ok}/${r.listening.n}</b><span>understood when listening or reading</span></div>
         <div><b>${r.production.ok}/${r.production.n}</b><span>sentences built or words written</span></div>
       </div><p class="t-tiny">Counts of what you did in the check, not a test score. Speaking was your own rating.</p>` : null}
-      <p class="t-body">You start at Unit 1, ${C.course.units[0].title.toLowerCase()}${r.testedOut.length ? `, with ${r.testedOut.length} lessons marked as known` : ''}. ${r.path === 'speaking-focus' ? 'Lessons ask you to say each phrase first, then you hear it.' : 'You hear each new phrase first, then practise it.'}</p>
+      <p class="t-body">You start at Unit 1, ${C.course.units[0].title.toLowerCase()}${r.testedOut.length ? `, with ${r.testedOut.length} lessons marked as known` : ''}. ${r.path === 'speaking-focus' ? 'You are on Understand to Speak: lessons ask you to say each phrase first, then you hear it.' : 'You hear each new phrase first, then practise it.'}</p>
     </div>
     <div class="ob-foot"><${Button} full size="l" onClick=${start}>Start learning<//><p class="t-tiny center-text">You can change this later in You, then Settings.</p></div>
   </div>`;

@@ -7,7 +7,7 @@ import { vocabulary } from '../engine/learner.js';
 import { isYoung } from '../engine/builder.js';
 import { store } from '../core/store.js';
 
-const CAT = { new: 'New learner', some: 'Knows a little already', receptive: 'Speaking focus', conversational: 'Already speaks some' };
+const CAT = { new: 'New learner', some: 'Knows a little already', receptive: 'Understand to Speak', conversational: 'Already speaks some' };
 
 // Everything about the person: language, progress, family and settings, in one place.
 export function You({ learner }) {
@@ -40,7 +40,7 @@ export function You({ learner }) {
     <//>
     <${Section} title="App">
       <${Group}>
-        <${Item} href="#/settings" icon="settings" title="Settings" detail="Name, daily aim, speaking focus, sounds and motion."/>
+        <${Item} href="#/settings" icon="settings" title="Settings" detail="Name, daily aim, Understand to Speak, sounds and motion."/>
         <${Item} href="#/settings/status" icon="info" title="Voice and content status" detail="What is working in this version and what is still a draft."/>
       <//>
     <//>

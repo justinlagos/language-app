@@ -23,7 +23,7 @@ function Continue({ onClick, label = 'Continue', disabled }) { useEnter(onClick,
 
 // The result sheet: says what happened in words, with an icon and colour, then one way forward.
 function Sheet({ tone, title, children, onContinue, label = 'Continue' }) {
-  return html`<${Foot} sheet><div class=${'sheet ' + tone}><${Feedback} tone=${tone} title=${title}>${children}<//><${Continue} onClick=${onContinue} label=${label}/></div><//>`;
+  return html`<${Foot} sheet><div class=${'sheet ' + tone}><${Feedback} tone=${tone} title=${title}>${children}<//><${Continue} onClick=${onContinue} label=${label}/><p class="kbd-hint">Press Enter to continue</p></div><//>`;
 }
 const T = (s) => html`<p class="ph-m" lang=${LANG()}>${s}</p>`;
 const tone3 = (ok) => (ok === true ? 'ok' : ok === 'close' ? 'close' : 'wrong');
@@ -39,7 +39,7 @@ function Choices({ options, onPick, state, render, igStyle, young }) {
     return html`<button class=${'choice' + res + (igStyle ? ' ig-choice' : '')} disabled=${state.picked !== null} onClick=${() => onPick(i)} lang=${igStyle ? LANG() : undefined}>
       ${young ? null : html`<span class="k" aria-hidden="true">${i + 1}</span>`}<span class="grow">${render ? render(o, i) : o}</span>
       ${res === ' right' ? html`<span class="ck"><${Icon} name="check" size=${20}/></span>` : res === ' wrong' ? html`<span class="ck"><${Icon} name="close" size=${20}/></span>` : null}</button>`;
-  })}</div>`;
+  })}${!young && state.picked === null ? html`<p class="kbd-hint">Press 1 to ${options.length} to choose</p>` : null}</div>`;
 }
 
 // Inserts at the cursor. Tone keys add a combining mark, which is then composed with the letter.
@@ -67,7 +67,7 @@ function Intro({ act, learner, young, onDone }) {
   const finish = (rating) => { recordSpeech(learner.id, { item: act.item, modelFirst: true, rating: young ? null : rating, ctx: 'intro' }); onDone({ item: act.item, skill: 'speak' }); };
   return html`<${Fragment}>
     <${Body} ask=${act.tone ? 'Listen to the tone' : young ? null : 'Listen, then say it'}>
-      <${Phrase} id=${act.item} size=${it.type === 'word' && [...(it.toneMarked || it.ig)].length <= 8 ? 'xxl' : 'xl'} center lit=${!young} clipId=${c}/>
+      <${Phrase} id=${act.item} size="xl" center lit=${!young} clipId=${c}/>
       <div class="listen-row"><${Play} clip=${c} big rate=${rate} autoplay=${!young} label="Play"/>${!young ? html`<${Speed} rate=${rate} onChange=${setRate}/>` : null}</div>
       <${VoiceMissing} clip=${c}/>
       ${it.note && !young ? html`<p class="t-small center-text">${it.note}</p>` : null}
@@ -178,7 +178,7 @@ function writtenTitle(res) {
 // The reason, in a sentence under the title, when there is one worth saying.
 const why = (res) => (res.ok === true || !res.reason || ['gave-up', 'different', 'empty'].includes(res.reason) ? null : html`<p class="t-small">${(reasonText(res.reason) || '').replace(/^Almost\. /, '')}</p>`);
 function toneNote(res, expected) {
-  if (res.note === 'tones-missing') return html`<p class="t-small">With tone marks: <span lang=${LANG()} style="font-weight:640;color:var(--ink)">${expected}</span></p>`;
+  if (res.note === 'tones-missing') return html`<p class="t-small">With tone marks: <span lang=${LANG()} style="font-weight:650;color:var(--text-primary)">${expected}</span></p>`;
   if (!pack.writesTones()) return html`<p class="t-small">Tone marks aren't needed when writing ${pack.name()}.</p>`;
   return null;
 }
@@ -369,7 +369,7 @@ function Letter({ act, learner, onDone }) {
   return html`<${Fragment}>
     <${Body} ask="Listen. Which letter is missing?" sub=${it.en}>
       <div class="stage"><${Play} clip=${clip.item(act.item)} big autoplay label="Play"/>
-        <p class="ph-xl" lang=${LANG()}>${chars.slice(0, act.position).join('')}<span style="color:var(--indigo);border-bottom:4px solid var(--indigo);padding:0 4px">${s.picked !== null ? chars[act.position] : '?'}</span>${chars.slice(act.position + 1).join('')}</p></div>
+        <p class="ph-xl" lang=${LANG()}>${chars.slice(0, act.position).join('')}<span style="color:var(--brand-primary);border-bottom:4px solid var(--brand-primary);padding:0 4px">${s.picked !== null ? chars[act.position] : '?'}</span>${chars.slice(act.position + 1).join('')}</p></div>
       <${Choices} options=${act.options} state=${s} onPick=${pick} igStyle/>
     <//>
     ${s.picked !== null ? html`<${Sheet} tone=${ok ? 'ok' : 'wrong'} title=${ok ? 'Correct' : 'It is ' + act.answer} onContinue=${() => onDone({ item: act.item, skill: 'listen', ok })}>${T(it.ig)}<//>` : null}

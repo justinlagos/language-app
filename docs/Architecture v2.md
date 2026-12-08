@@ -1,4 +1,4 @@
-# Product and learning architecture (v2, revised 8 Dec 2026 for Yoruba and the new interface)
+# Product and learning architecture (v2, revised 8 Dec 2026 for Yoruba and for Product Elevation V4)
 
 Supersedes the character-led direction and the Gate 1 story architecture. Languages: Igbo and Yoruba. The in-app mark is the word for welcome in the language being learned (nnọọ, ẹ káàbọ̀) until a product name is chosen.
 
@@ -32,8 +32,9 @@ Young children (4 to 7) see Learn and Practise only; You sits behind a grown-ups
 Language pack → Course → Level → Unit → Lesson → Activity. All content lives in JSON under `content/<lang>/` (`ig`, `yo`). The app has no target-language text in its code. Inside a pack, target-language text is under `ig` for Igbo and under the language code otherwise (`yo`); it is copied to one internal field on load.
 
 - **Level**: Foundation, Beginner, Elementary, Intermediate, Upper intermediate, Advanced. Each has stated outcomes.
-- **Unit**: title, level, objectives, prerequisites (unit ids), grammar points, lessons.
-- **Lesson**: objective, "can do" statement, new items, review items, grammar point, sentences for construction, optional explicit activities. Prerequisite: previous lesson, or test-out.
+- **Shared foundation framework (V4)**: both languages follow the same twelve themes in the same order: greetings and introductions, everyday expressions, family and relationships, numbers and time, food and drink, home and routines, questions and responses, shopping and money, directions and travel, actions and sentence patterns, past and future, everyday conversations. What goes inside a theme is written for the language, not translated (for example, the Yoruba units teach respect forms with elders from Unit 1; the Igbo units use na- for ongoing actions and ga- for the future). Units without lessons carry status `in-preparation`, their objectives and a one-line scope, and show as "Being written". Finishing written units comes before adding new ones.
+- **Unit**: title, level, theme number, objectives, prerequisites (unit ids), grammar points, lessons, status.
+- **Lesson**: objective, "can do" statement, new items, review items, grammar point, sentences for construction, optional explicit activities, and, since V4, `prerequisites` (lesson ids: the previous lesson, or the previous unit's check), `assessment` (the criteria the lesson is passed on), `dialect`, `version` and `validation` (`status: unreviewed-draft`, reviewer, date). Activities and audio references are generated from the items: every item has the clip id `<lang>:i.<id>`. `tools/content_check.py` fails the build if a lesson lacks any of these fields, references an unknown item, holds text that is not NFC, is marked approved without a named reviewer, or if the two languages' theme order differs.
 - **Item**: a word or phrase with English meaning, type, parts, accepted written forms, notes, tone marks where sourced, validation status and source.
 - **Activity**: an exercise type plus its data. Lessons can list activities explicitly; otherwise the lesson builder generates a sequence from the lesson's items, adapted to the learner (section 6).
 
@@ -132,3 +133,13 @@ Native Igbo and Yoruba reviewers for all content and audio. Recorded native audi
 | 6 Craft | Screens reviewed from rendered screenshots at 390, 820 and 1280 wide; no overflow, no orphaned controls, motion respects reduced-motion. |
 | 7 QA | Text contrast at least 4.5:1, targets at least 44px (64px for young children), keyboard reachable, labelled controls, no console errors on the main journeys. |
 | 8 Demo ready | Deployed; status page shows real provider state; Indigenius integration package written. |
+
+
+## V4 additions (8 Dec 2026)
+
+- **Learning Home** shows only real data: the time-of-day greeting in the language, the current language, the next lesson with its goal (the lesson's "can do"), unit progress, today's practice (review due, repeated mistakes, the next conversation, speaking and listening when the learner's daily time allows), an expression of the day drawn from phrases the learner has met, and the course as a path plus the twelve-theme outline.
+- **Recent mistakes**: phrases answered wrong twice or more in 30 days (`mistakes()` in the learner model) form their own practice set (`#/practise/mistakes`), each practised through the skill that slipped.
+- **Recognised vs produced**: Words can be filtered by met, recognised (right meaning chosen by ear or eye), produced (written or built from English) and said aloud (said before hearing the model). Progress shows the same four counts and, separately, understanding accuracy (listening and reading) against producing accuracy (writing and building), each only after 8 answers.
+- **Understand to Speak** is the name of the programme for receptive heritage speakers (stored as `path: speaking-focus`): answer first, then hear the model; recognition drills skipped for what the placement check showed they understand; the gap between understanding and producing shown on Progress.
+- **Speak states**: Idle, Listening (waiting for speech), Recording, Processing, Playing (partner speaking), Interrupted (leaving the tab stops the partner; Resume replays the line), Silence detected (nothing heard: try again, or confirm you answered), Permission denied (with how to allow it), Network error (audio unavailable: try again or read and continue), Completed (summary with every line replayable). The microphone ring and waveforms follow the real input and output level.
+- **Design review export**: `tools/review_export.py` renders 19 screens and states at 320, 375, 390, 430, 768, 1024, 1440 and 1920 and writes `design-review.json`: route, user, objective, viewport, component hierarchy, bounding boxes, typography, computed colours and token names, contrast, spacing, radii, states, accessible names and roles, focus order, overflow, overlap and rule-based findings. No scores. `tools/a11y_scan.py` runs axe-core (WCAG 2.0 to 2.2 A and AA rules) and overflow checks; `tools/capture.py` takes before and after screenshots.

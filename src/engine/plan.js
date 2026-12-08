@@ -1,7 +1,7 @@
 // What the learner should do next: lesson availability, review sets and the daily plan.
 import { C, lesson, unit, isBuilt, unitLessons, item, pack } from './content.js';
 import { store } from '../core/store.js';
-import { lessonState, dueItems, reviewSkill, profile, vocabulary, SKILLS } from './learner.js';
+import { lessonState, dueItems, reviewSkill, profile, vocabulary, mistakes, SKILLS } from './learner.js';
 import { buildLesson, meaningOptions, tiles, rng, shuffle, isYoung } from './builder.js';
 
 const DONE = ['done', 'tested-out'];
@@ -42,10 +42,10 @@ export function convStatus(lid, c) {
 }
 
 // Review: due items, each practised through its weakest skill.
-export function reviewSet(learner, max = 10) {
+export function reviewSet(learner, max = 10, pool) {
   const lid = learner.id, r = rng(Date.now() % 100000);
   const young = isYoung(learner);
-  const ids = shuffle(dueItems(lid), r).slice(0, max);
+  const ids = shuffle(pool || dueItems(lid), r).slice(0, max);
   return ids.map((id, i) => {
     const sk = reviewSkill(lid, id, { young });
     const key = `rev:${id}:${i}`;
@@ -56,6 +56,10 @@ export function reviewSet(learner, max = 10) {
     return { key, type: 'listen', item: id, options: meaningOptions(id, r), review: true };
   });
 }
+
+// Phrases the learner got wrong more than once in the last 30 days, practised through their weakest skill.
+export function mistakeItems(lid) { return [...new Set(mistakes(lid).map((m) => m.item))].filter((id) => item(id)); }
+export function mistakeSet(learner, max = 8) { return reviewSet(learner, max, mistakeItems(learner.id)).map((a) => Object.assign(a, { review: false, mistakes: true })); }
 
 export function practiceKinds(learner) {
   const v = vocabulary(learner.id);

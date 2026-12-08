@@ -20,7 +20,7 @@ export function Gate({ onPass, back = '#/learn' }) {
     <${Top} back=${back}/>
     <div class="ob-body"><h1 class="t-h1">For grown-ups</h1><p class="t-lede">This area manages profiles and privacy.</p>
       <div class="field"><label for="g">What is ${q.a} × ${q.b}?</label><input id="g" class="input" inputmode="numeric" pattern="[0-9]*" value=${v} onInput=${(e) => setV(e.target.value)} autocomplete="off"/>
-      ${bad ? html`<p class="t-small" role="alert" style="color:var(--bad)">That's not right. Try again.</p>` : null}</div></div>
+      ${bad ? html`<p class="t-small" role="alert" style="color:var(--error)">That's not right. Try again.</p>` : null}</div></div>
     <div class="ob-foot"><${Button} type="submit" full size="l" disabled=${!v}>Continue<//></div></form>`;
 }
 

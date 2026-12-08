@@ -1,7 +1,8 @@
 # Runs every built lesson of a language for a test learner, answering generically.
 # Captures the first screen of each activity type and reports console errors.
 # Usage: python3 tools/lessons.py <base url> <out dir> <lang> [young]
-import asyncio, sys, os, re, json
+import asyncio, sys, os, re, json, functools
+print = functools.partial(print, flush=True)
 from playwright.async_api import async_playwright
 BASE, OUT, LANG = sys.argv[1], sys.argv[2], sys.argv[3]
 AGE = sys.argv[4] if len(sys.argv) > 4 else 'adult'
@@ -22,11 +23,12 @@ async def run_lesson(pg, lid):
                 await pg.wait_for_timeout(1300)
                 if await pg.locator('.done-mark').count():
                     await btn(pg, 'Continue'); break
-                if await pg.locator('.mic-btn').count() and await pg.get_by_role('button', name='Type instead').count():
+                if await pg.locator('.mic-btn:not([disabled])').count():
                     await btn(pg, 'Show me'); await pg.wait_for_timeout(300)
                     await pg.locator('.mic-btn').click(); await pg.wait_for_timeout(2600)
                     if await pg.locator('.mic-btn').count(): await pg.locator('.mic-btn').click()
                     await pg.wait_for_timeout(600)
+                    if await btn(pg, 'I did answer'): await pg.wait_for_timeout(300)
                     if await pg.locator('.choice.ig-choice').count(): await pg.locator('.choice.ig-choice').first.click()
             continue
         ask = await pg.locator('.ask').first.text_content() if await pg.locator('.ask').count() else 'none'

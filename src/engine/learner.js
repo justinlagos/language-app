@@ -129,6 +129,12 @@ export function profile(lid) {
   return out;
 }
 
+// Share of right answers across several skills (close counts half), from the most recent 60.
+export function accuracy(lid, skills) {
+  const a = recent(lid, (x) => skills.includes(x.skill) && x.ok !== null && x.ok !== undefined);
+  return a.length ? a.reduce((s, x) => s + (x.ok === true ? 1 : x.ok === 'close' ? 0.5 : 0), 0) / a.length : 0;
+}
+
 export function vocabulary(lid) {
   const items = P(lid).items;
   const met = [], recognised = [], recalled = [], spoken = [];

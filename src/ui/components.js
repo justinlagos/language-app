@@ -33,7 +33,7 @@ export function Title({ title, sub, size = 'h1', children }) {
 
 export function Section({ title, action, children, id, note }) {
   return html`<section class="sec" id=${id} aria-label=${typeof title === 'string' ? title : undefined}>
-    ${title ? html`<div class="sec-head"><h2 class="t-h3">${title}</h2>${action ? html`<a class="link" href=${action.href}>${action.label}</a>` : null}</div>` : null}
+    ${title ? html`<div class="sec-head"><h2 class="t-h2">${title}</h2>${action ? html`<a class="link" href=${action.href}>${action.label}</a>` : null}</div>` : null}
     ${note ? html`<p class="t-small sec-note">${note}</p>` : null}
     ${children}
   </section>`;
@@ -48,17 +48,19 @@ export function Item({ href, onClick, icon, title, detail, meta, locked, chevron
     <span class="item-main"><span class="item-title" lang=${lang}>${title}</span>${detail ? html`<span class="item-detail">${detail}</span>` : null}</span>
     ${meta ? html`<span class="item-meta">${meta}</span>` : null}
     ${locked ? html`<span class="item-end"><${Icon} name="lock" size=${18}/></span>` : chevron && (href || onClick) ? html`<span class="item-end"><${Icon} name="chev" size=${18}/></span>` : null}`;
-  if (locked) return html`<div class="item locked" aria-disabled="true">${inner}</div>`;
-  if (href) return html`<a class="item" href=${href}>${inner}</a>`;
-  if (onClick) return html`<button class="item" onClick=${onClick}>${inner}</button>`;
-  return html`<div class="item">${inner}</div>`;
+  const cls = 'item' + (ico ? '' : ' no-ico');
+  if (locked) return html`<div class=${cls + ' locked'} aria-disabled="true">${inner}</div>`;
+  if (href) return html`<a class=${cls} href=${href}>${inner}</a>`;
+  if (onClick) return html`<button class=${cls} onClick=${onClick}>${inner}</button>`;
+  return html`<div class=${cls}>${inner}</div>`;
 }
 // Kept so older screens keep working.
 export const LRow = Item;
 
 // ---------- Tone line: the pitch of each syllable, drawn above the words ----------
-const TL_H = { xxl: 58, xl: 40, l: 32, m: 24, s: 20 };
-export function ToneLine({ tokens, size = 'xl', clipId, center }) {
+const TL_H = { xl: 36, l: 28, m: 22, s: 18 };
+export function ToneLine({ tokens, size: sz = 'xl', clipId, center }) {
+  const size = sz === 'xxl' ? 'xl' : sz;
   const wrap = useRef(null);
   const [geo, setGeo] = useState(null);
   const [run, setRun] = useState(0);
@@ -89,10 +91,10 @@ export function ToneLine({ tokens, size = 'xl', clipId, center }) {
   let d = '';
   if (geo && geo.pts.length) {
     geo.pts.forEach((p, i) => {
-      const half = Math.max(5, Math.min(p.w * 0.3, size === 'xxl' ? 26 : 16));
+      const half = Math.max(5, Math.min(p.w * 0.3, size === 'xl' ? 20 : 16));
       const xs = p.x - half, xe = p.x + half, yy = y(p.tone);
       if (i === 0) d += `M${xs.toFixed(1)} ${yy.toFixed(1)}`;
-      else { const q = geo.pts[i - 1], qx = q.x + Math.max(5, Math.min(q.w * 0.3, size === 'xxl' ? 26 : 16)), dx = (xs - qx) / 2; d += ` C${(qx + dx).toFixed(1)} ${y(q.tone).toFixed(1)} ${(xs - dx).toFixed(1)} ${yy.toFixed(1)} ${xs.toFixed(1)} ${yy.toFixed(1)}`; }
+      else { const q = geo.pts[i - 1], qx = q.x + Math.max(5, Math.min(q.w * 0.3, size === 'xl' ? 20 : 16)), dx = (xs - qx) / 2; d += ` C${(qx + dx).toFixed(1)} ${y(q.tone).toFixed(1)} ${(xs - dx).toFixed(1)} ${yy.toFixed(1)} ${xs.toFixed(1)} ${yy.toFixed(1)}`; }
       d += ` L${xe.toFixed(1)} ${yy.toFixed(1)}`;
     });
   }
@@ -107,14 +109,15 @@ export function ToneLine({ tokens, size = 'xl', clipId, center }) {
 }
 
 // A target-language phrase with its meaning. The language leads; English supports.
-export function Phrase({ id, text, en, size = 'l', showEn = true, center, lit, learner, tones = true, clipId }) {
+export function Phrase({ id, text, en, size: sz = 'l', showEn = true, center, lit, learner, tones = true, clipId }) {
+  const size = sz === 'xxl' ? 'xl' : sz;
   const it = id ? getItem(id) : null;
   const t = text || (it ? (learner ? personal(it, learner) : (it.toneMarked || it.ig)) : '');
   const meaning = en !== undefined ? en : it ? it.en : '';
-  const pattern = tones && ['xxl', 'xl', 'l'].includes(size) ? tonePattern(it, t) : null;
+  const pattern = tones && ['xl', 'l'].includes(size) ? tonePattern(it, t) : null;
   return html`<div class=${'phrase' + (center ? ' center' : '')}>
     ${pattern ? html`<${ToneLine} tokens=${pattern} size=${size} clipId=${clipId || (id ? `${LANG()}:i.${id}` : null)} center=${center}/>` : html`<p class=${'ph-' + size} lang=${LANG()}>${t}</p>`}
-    ${showEn && meaning ? html`<p class=${'ph-en' + (['xxl', 'xl', 'l'].includes(size) ? ' l' : '')}>${meaning}</p>` : null}
+    ${showEn && meaning ? html`<p class=${'ph-en' + (['xl', 'l'].includes(size) ? ' l' : '')}>${meaning}</p>` : null}
     ${lit && it && it.lit && it.lit !== it.en ? html`<p class="ph-lit">Literally: ${it.lit}</p>` : null}
   </div>`;
 }
@@ -165,6 +168,20 @@ export function Waveform({ source = 'out', bars = 44, height = 56, cls = '' }) {
   return html`<canvas ref=${ref} class=${'wave ' + cls} style=${`height:${height}px`} aria-hidden="true"></canvas>`;
 }
 
+// A ring that grows with the real audio level. It is still when there is no sound and hidden for reduced motion.
+function Level({ get, on }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    if (!on) { el.style.setProperty('--lv', '0'); return; }
+    let raf = 0, sm = 0;
+    const tick = () => { const v = Math.max(0, Math.min(1, get() || 0)); sm = sm * 0.6 + v * 0.4; el.style.setProperty('--lv', sm.toFixed(3)); raf = requestAnimationFrame(tick); };
+    tick();
+    return () => { cancelAnimationFrame(raf); el.style.setProperty('--lv', '0'); };
+  }, [on]);
+  return html`<span class="lvl" ref=${ref} aria-hidden="true"></span>`;
+}
+
 export function Speed({ rate, onChange }) {
   return html`<div class="speed" role="group" aria-label="Playback speed">
     ${[1, 0.75].map((r) => html`<button class=${rate === r ? 'on' : ''} aria-pressed=${rate === r} onClick=${() => onChange(r)}>${r === 1 ? 'Normal' : 'Slow'}</button>`)}
@@ -186,7 +203,7 @@ export function Play({ clip, rate = 1, big, mini, label = 'Listen', onPlayed, au
   const off = st.status === 'unavailable';
   const name = busy ? 'Stop' : label;
   if (mini) return html`<button class=${'play-mini' + (busy ? ' playing' : '')} onClick=${play} disabled=${off} aria-label=${name} title=${off ? st.reason : name}><${Icon} name=${busy ? 'pause' : 'speaker'} size=${18}/></button>`;
-  if (big) return html`<button class=${'play-big' + (busy ? ' playing' : '')} onClick=${play} disabled=${off} aria-label=${name}><span class="ring" aria-hidden="true"></span><${Icon} name=${busy ? 'pause' : 'speaker'} size=${34}/></button>`;
+  if (big) return html`<button class=${'play-big' + (busy ? ' playing' : '')} onClick=${play} disabled=${off} aria-label=${name}><${Level} get=${outputLevel} on=${busy}/><${Icon} name=${busy ? 'pause' : 'speaker'} size=${34}/></button>`;
   return html`<${Button} kind=${kind} size="s" icon=${busy ? 'pause' : 'speaker'} onClick=${play} disabled=${off}>${label}<//>`;
 }
 
@@ -197,6 +214,8 @@ export function VoiceMissing({ clip, children }) {
 }
 
 // Microphone. Records on this device only. onResult({ spoke, url, contour, duration }).
+// States: idle, asking (permission), waiting (listening for speech), hearing (recording),
+// processing (closing the recording), denied, unsupported, error. The ring and bars show the real input level.
 export function Mic({ onResult, onStart, young, label = 'Tap and say it', disabled, autoStart }) {
   const [phase, setPhase] = useState('idle');
   const ctl = useRef(null);
@@ -207,7 +226,7 @@ export function Mic({ onResult, onStart, young, label = 'Tap and say it', disabl
     const perm = await ensureMic();
     if (perm !== 'granted') { setPhase(perm === 'unsupported' ? 'unsupported' : perm === 'denied' ? 'denied' : 'error'); return; }
     onStart && onStart();
-    const r = record({ onState: (s) => setPhase(s === 'hearing' ? 'hearing' : s === 'waiting' ? 'waiting' : 'done') });
+    const r = record({ onState: (s) => setPhase(s === 'hearing' ? 'hearing' : s === 'waiting' ? 'waiting' : 'processing') });
     ctl.current = r;
     const out = await r.promise;
     ctl.current = null;
@@ -217,14 +236,16 @@ export function Mic({ onResult, onStart, young, label = 'Tap and say it', disabl
   };
   useEffect(() => { if (autoStart) start(); return () => ctl.current && ctl.current.stop(); }, []);
   const live = phase === 'waiting' || phase === 'hearing';
-  const text = { idle: label, asking: 'Allow the microphone', waiting: 'Listening. Speak now', hearing: 'Listening', done: 'Got it', denied: 'Microphone blocked', unsupported: 'No microphone here', error: 'Microphone problem' }[phase];
+  const problem = ['denied', 'unsupported', 'error'].includes(phase);
+  const text = { idle: label, asking: 'Allow the microphone', waiting: 'Listening. Speak now', hearing: 'Recording', processing: 'One moment', denied: 'Microphone blocked', unsupported: 'No microphone here', error: 'The microphone stopped' }[phase];
   return html`<div class=${'mic ' + phase + (live ? ' live' : '') + (young ? ' young' : '')}>
     <div class="mic-wave">${live ? html`<${Waveform} source="in" height=${40} cls="wave-mic"/>` : null}</div>
-    <button class="mic-btn" onClick=${start} disabled=${disabled || phase === 'asking'} aria-label=${live ? 'Stop recording' : label}>
-      <span class="ring" aria-hidden="true"></span><${Icon} name=${live ? 'stop' : 'mic'} size=${young ? 40 : 32}/>
+    <button class="mic-btn" onClick=${start} disabled=${disabled || phase === 'asking' || phase === 'processing' || phase === 'unsupported'} aria-label=${live ? 'Stop recording' : problem && phase !== 'unsupported' ? 'Try the microphone again' : label}>
+      <${Level} get=${inputLevel} on=${live}/><${Icon} name=${live ? 'stop' : 'mic'} size=${young ? 40 : 32}/>
     </button>
-    <p class="mic-label" role="status">${text}</p>
-    ${phase === 'denied' ? html`<p class="mic-help">The microphone is blocked for this site. Allow it in your browser's site settings, then tap again.</p>` : null}
+    <p class="mic-label" role="status">${problem ? html`<span class="mic-state"><${Icon} name="info" size=${18}/>${text}</span>` : text}</p>
+    ${phase === 'denied' ? html`<p class="mic-help">Allow the microphone for this site in your browser settings, then tap the button again.</p>` : null}
+    ${phase === 'error' ? html`<p class="mic-help">Tap the button to try again. If it keeps stopping, check that no other app is using the microphone.</p>` : null}
     ${phase === 'unsupported' ? html`<p class="mic-help">This browser can't record. Say it out loud and carry on.</p>` : null}
   </div>`;
 }

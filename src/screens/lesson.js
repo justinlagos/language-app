@@ -7,7 +7,7 @@ import { Conversation } from './speak.js';
 import { lesson as getLesson, unit as getUnit, item, clip } from '../engine/content.js';
 import { buildLesson, practiceSet, isYoung } from '../engine/builder.js';
 import { lessonState, setLesson, addTime, setLast, vocabulary } from '../engine/learner.js';
-import { nextLesson, reviewSet, lessonStatus, unitDone } from '../engine/plan.js';
+import { nextLesson, reviewSet, mistakeSet, lessonStatus, unitDone } from '../engine/plan.js';
 import { now } from '../core/clock.js';
 import { speak, stop as stopVoice, prefetch } from '../speech/voice.js';
 
@@ -35,6 +35,7 @@ export function Player({ acts, learner, start = 0, onStep, onFinish, exitTo = '#
     <div class="player-top">
       <a class="icon-btn" href=${exitTo} aria-label="Close. Your place is saved." onClick=${() => stopVoice()}><${Icon} name="close" size=${24}/></a>
       <${Bar} value=${i} max=${acts.length} label=${`${title || 'Lesson'}: ${i} of ${acts.length} done`}/>
+      <span class="player-count" aria-hidden="true">${i + 1} of ${acts.length}</span>
     </div>
     ${Ex ? html`<${Ex} key=${a.key} act=${a} learner=${learner} young=${young} onDone=${done}/>` : html`<div class="player-body"><p>Unknown activity.</p><${Button} onClick=${() => done({})}>Skip<//></div>`}
   </div>`;
@@ -118,12 +119,13 @@ function LessonSummary({ l, learner, results, onRetry }) {
   </div>`;
 }
 
-const NAMES = { review: 'Review', listening: 'Listening', speaking: 'Speaking from memory', building: 'Building sentences', recall: 'Writing from memory' };
+const NAMES = { review: 'Review', mistakes: 'Recent mistakes', listening: 'Listening', speaking: 'Speaking from memory', building: 'Building sentences', recall: 'Writing from memory' };
 
 // Review and single-skill practice sessions.
 export function PracticeScreen({ kind, learner }) {
   const acts = useMemo(() => {
     if (kind === 'review') return reviewSet(learner);
+    if (kind === 'mistakes') return mistakeSet(learner);
     const v = vocabulary(learner.id);
     if (kind === 'building') { const s = v.met.filter((id) => item(id) && item(id).type === 'sentence'); return practiceSet('building', learner, s); }
     return practiceSet(kind, learner, v.met);
@@ -131,8 +133,8 @@ export function PracticeScreen({ kind, learner }) {
   const [res, setRes] = useState(null);
   useEffect(() => { if (res) feel.done(); }, [!!res]);
   if (!acts.length) return html`<div class="ob"><${Top} back="#/practise" backLabel="Practise"/>
-    <div class="ob-body"><h1 class="t-h1">${kind === 'review' ? 'Nothing to review right now' : 'Nothing to practise yet'}</h1>
-    <p class="t-lede">${kind === 'review' ? 'Phrases come back a day after you first practise them, then after 3, 7, 16 and 35 days. Come back tomorrow, or start your next lesson.' : 'Finish a lesson first. Practice uses phrases you have already met.'}</p></div>
+    <div class="ob-body"><h1 class="t-h1">${kind === 'review' ? 'Nothing to review right now' : kind === 'mistakes' ? 'No repeated mistakes' : 'Nothing to practise yet'}</h1>
+    <p class="t-lede">${kind === 'review' ? 'Phrases come back a day after you first practise them, then after 3, 7, 16 and 35 days. Come back tomorrow, or start your next lesson.' : kind === 'mistakes' ? 'Phrases you get wrong twice or more in 30 days collect here.' : 'Finish a lesson first. Practice uses phrases you have already met.'}</p></div>
     <div class="ob-foot"><${Button} full size="l" href="#/learn">Go to Learn<//></div></div>`;
   if (res) {
     const scored = res.filter((r) => r.ok !== undefined && r.ok !== null && r.skill !== 'speak');

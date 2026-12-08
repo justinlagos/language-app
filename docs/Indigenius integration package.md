@@ -1,36 +1,36 @@
 # Indigenius AI integration package
 
-For the conversation with Indigenius AI. Nothing below assumes an endpoint, model or capability that Indigenius has not confirmed. The app already has a registered Indigenius adapter that reports "pending partnership: no API access yet".
+For the conversation with Indigenius AI. Covers Igbo and Yoruba. Revised for Product Elevation V4, 8 Dec 2026. Nothing below assumes an endpoint, model or capability that Indigenius has not confirmed. The app already has a registered Indigenius adapter that reports "pending partnership: no API access yet".
 
 ## 1. How the app talks to any voice provider
 
-Screens never call a provider. They ask for a clip by id (for example `i.adi_m_mma_daalu`, or `c.meeting-someone.p3` for a conversation line). The server looks the id up in an allow-list built from the approved content files, so only approved text can be voiced. It then asks the active provider adapter and returns audio with three headers: status (provisional, native, production), provider, and whether a stand-in voice was used.
+Screens never call a provider. They ask for a clip by id that carries the language (for example `ig:i.adi_m_mma_daalu`, `yo:i.bawo_ni`, or `yo:c.meeting-someone.p3` for a conversation line). The server looks the id up in an allow-list built from the approved content files, so only approved text can be voiced. It then asks the active provider adapter and returns audio with three headers: status (provisional, native, production), provider, and whether a stand-in voice was used.
 
 Each adapter declares its capabilities. The app shows or hides features from those declarations alone.
 
 | Capability | Contract | Today |
 | --- | --- | --- |
-| Text to speech | `synthesize({ text, lang, voice }) → audio + status` | ElevenLabs (development stand-in, provisional) |
-| Speech to text | `transcribe(audio, lang) → { text, confidence, words[] }` | Not wired. No provider is trusted for learner Igbo. |
+| Text to speech | `synthesize({ text, lang, voice }) → audio + status` | ElevenLabs eleven_v3 (development stand-in, provisional). Yoruba sent with `language_code: yo` |
+| Speech to text | `transcribe(audio, lang) → { text, confidence, words[] }` | Not wired. No provider is trusted for learner Igbo or Yoruba. |
 | Streaming speech | `open(lang) → partial transcripts` | Not wired |
 | Pronunciation assessment | `assess(audio, reference) → per-syllable findings with confidence` | Not wired. The app shows pitch lines only and never a score. |
 | Voice activity detection | on device | Working |
 | Playback with slow speed | on device, pitch preserved | Working |
 | Turn-taking | conversation engine in the app | Working (fixed scripts) |
 
-Voice roles are neutral: `f1` and `m1` for Igbo, `en` for spoken English instructions to young children. Each provider maps roles to its own voices in one server file.
+Voice roles are internal and neutral: `f1` and `m1` per language, `en` for spoken English instructions to young children. Each provider maps roles to its own voice ids in one server file, so content never holds a provider's voice id and a provider can be swapped without touching content.
 
 ## 2. What Indigenius would plug into
 
-1. **Igbo text to speech** for every clip id, replacing the ElevenLabs stand-in. Output would be labelled provisional until native reviewers approve it, then production.
-2. **Igbo speech recognition** for adults' answers in conversations and speaking drills. The app already has the place for it: today the learner tells the app what they said; with recognition, the app would suggest it and the learner confirms.
+1. **Igbo and Yoruba text to speech** for every clip id, replacing the ElevenLabs stand-in. Output would be labelled provisional until native reviewers approve it, then production.
+2. **Igbo and Yoruba speech recognition** for adults' answers in conversations and speaking drills. The app already has the place for it: today the learner tells the app what they said; with recognition, the app would suggest it and the learner confirms.
 3. **Pronunciation and tone assessment**, only if validated. The interface already reserves a slot per syllable for findings.
-4. **Open conversation** (later): a model that can hold a level-appropriate Igbo conversation. Only for adults and teens, and only after review of its Igbo.
+4. **Open conversation** (later): a model that can hold a level-appropriate Igbo or Yoruba conversation. Only for adults and teens, and only after review of its Igbo.
 
 ## 3. Requirements we would ask Indigenius to meet
 
-- Standard Igbo (Igbo Izugbe) at minimum; named dialect support stated per model.
-- Correct rendering of dotted vowels and tone, including high, low and downstep.
+- Standard Igbo (Igbo Izugbe) and Standard Yoruba at minimum; named dialect support stated per model.
+- Correct rendering of dotted letters (ị ọ ụ ṅ; ẹ ọ ṣ) and tone: Igbo high, low and downstep; Yoruba high, mid and low, including text with and without tone marks.
 - Speech rates suitable for learners; slow speech generated or time-stretched without pitch change.
 - For recognition: word-level timestamps and confidence; accuracy figures on non-native and heritage-learner speech, not only native speech.
 - Data: audio sent for recognition is not stored or used for training without consent; no children's audio is ever sent (children's speech stays on the device in this product).
@@ -39,7 +39,7 @@ Voice roles are neutral: `f1` and `m1` for Igbo, `en` for spoken English instruc
 ## 4. Evaluation plan before any switch
 
 1. **TTS listening test.** 120 clips from the course, rated blind by at least three native speakers for intelligibility, tone accuracy and naturalness (1 to 5), against the ElevenLabs stand-in and native recordings.
-2. **Tone set check.** The akwa set (cry, cloth, egg, bed) and 20 further minimal pairs must be distinguishable by native listeners at 95% or better.
+2. **Tone set check.** The Igbo akwa set (cry, cloth, egg, bed), the Yoruba ọkọ set (husband, vehicle, hoe) and igba set, and 20 further minimal pairs per language must be distinguishable by native listeners at 95% or better.
 3. **Recognition test.** 300 learner recordings across beginner, heritage and native speakers; word error rate reported per group; false "correct" rate below an agreed threshold before any feedback is shown to learners.
 4. **Latency.** Time to first audio under 800ms for cached clips and under 2s for uncached.
 5. **Sign-off.** Native reviewers approve before status moves from provisional to production.
@@ -58,3 +58,16 @@ Voice roles are neutral: `f1` and `m1` for Igbo, `en` for spoken English instruc
 ## 6. What happens on our side when access arrives
 
 Add the adapter's real endpoints and declared capabilities in `api/_lib/providers.js`, map the voice roles, set the key as an encrypted environment variable, run the evaluation above, then change the provider order. No screen changes are needed for text to speech; recognition adds one step to the speaking and conversation flows that is already designed.
+
+
+## 7. Product requirements from Product Elevation V4
+
+These hold whichever provider is used, and are what Indigenius would integrate into:
+
+1. **Provider-independent interfaces.** Screens ask for capabilities (`tts`, `stt`, `streaming`, `assessment`, `conversation`), never for a provider. Each adapter declares what it can do per language; the interface shows a feature only when an adapter declares it.
+2. **Internal voice ids.** Content and progress use internal roles (`f1`, `m1`, `en`). Provider voice ids live only in the server mapping.
+3. **Status travels with every clip.** `provisional` (generated, not reviewed), `native` (recorded or approved by a native speaker), `production`. The interface never presents provisional audio as native-approved; the status page states which voice is in use.
+4. **Children's audio stays on the device.** Recordings by children are never uploaded or sent to any provider. Adults' audio would be sent for recognition only with consent and only to a provider that does not retain or train on it.
+5. **Keys stay server-side** as encrypted environment variables.
+6. **Speak states the integration must support**: playing, listening, recording, processing, interrupted, silence detected, permission denied, network error with retry, completed. Recognition would add one state, "Checking what you said", between processing and the result, and must return confidence so the app can fall back to the learner confirming what they said.
+7. **No fabricated scores.** Pronunciation feedback appears only from a method validated on learner speech, with its confidence shown.

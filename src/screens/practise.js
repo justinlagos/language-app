@@ -4,6 +4,7 @@ import { Shell } from '../ui/shell.js';
 import { Button, Top, Title, Section, Group, Item, Notice, Mic, MyVoice, Play, Speed, Phrase, useClip, LANG } from '../ui/components.js';
 import { C, item, clip, pack } from '../engine/content.js';
 import { dueItems, vocabulary } from '../engine/learner.js';
+import { mistakeItems } from '../engine/plan.js';
 import { isYoung } from '../engine/builder.js';
 import { store } from '../core/store.js';
 import { dayKey, addDays } from '../core/clock.js';
@@ -30,10 +31,11 @@ export function PractiseHub({ learner }) {
         : html`<section class="review-card empty" aria-label="Review"><h2 class="t-h2">Nothing to review today</h2>
           <p class="t-small">${nextDue ? `Your next review is ${nextDue === addDays(dayKey(), 1) ? 'tomorrow' : 'on ' + new Date(nextDue + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}.` : 'Phrases come back for review the day after you first meet them.'}</p></section>`}
     </div>
+    ${!young && mistakeItems(lid).length ? html`<${Section} title="Recent mistakes"><${Group}><${Item} href="#/practise/mistakes" icon="almost" title=${`${mistakeItems(lid).length} ${mistakeItems(lid).length === 1 ? 'phrase' : 'phrases'} to fix`} detail="Missed more than once in the last 30 days. Practised through the skill that slipped."/><//><//>` : null}
     <${Section} title="One skill at a time">
       <${Group}>
         <${Item} href=${open ? '#/practise/listening' : null} locked=${!open} icon="headphones" title="Listening" detail=${open ? 'Hear phrases at normal and slow speed.' : lockedNote}/>
-        <${Item} href=${open ? '#/practise/speaking' : null} locked=${!open} icon="mic" tone=${open ? 'saffron' : null} title="Speaking from memory" detail=${open ? 'See the English, say it, then hear it.' : lockedNote}/>
+        <${Item} href=${open ? '#/practise/speaking' : null} locked=${!open} icon="mic" tone=${open ? 'accent' : null} title="Speaking from memory" detail=${open ? 'See the English, say it, then hear it.' : lockedNote}/>
         ${!young ? html`<${Item} href=${sentences.length >= 2 ? '#/practise/building' : null} locked=${sentences.length < 2} icon="grammar" title="Building sentences" detail=${sentences.length >= 2 ? 'Put the words in order.' : 'Opens after the lesson How are you?'}/>
         <${Item} href=${open ? '#/practise/recall' : null} locked=${!open} icon="keyboard" title="Writing from memory" detail=${open ? `Type the ${pack.name()} for an English cue.` : lockedNote}/>` : null}
         <${Item} href="#/pronounce" icon="tone" title="Tone studio" detail="Compare your pitch with a reference."/>
@@ -95,16 +97,16 @@ function StudioWord({ learner, itemId }) {
   const noRef = refSt.status === 'unavailable';
   return html`<${Shell} active="practise" narrow>
     <${Top} back="#/pronounce" backLabel="Tone studio"/>
-    <div class="studio-word"><${Phrase} id=${itemId} size=${[...(it.toneMarked || it.ig)].length <= 8 ? 'xxl' : 'xl'} center/>${it.source ? html`<p class="t-tiny">Tones from ${it.source.split(';')[0]}</p>` : null}</div>
+    <div class="studio-word"><${Phrase} id=${itemId} size="xl" center/>${it.source ? html`<p class="t-tiny">Tones from ${it.source.split(';')[0]}</p>` : null}</div>
     <div class="listen-row" style="margin:12px 0 20px"><${Play} clip=${ref} big rate=${rate} label="Play the reference"/><${Speed} rate=${rate} onChange=${setRate}/></div>
     <figure style="display:grid;gap:10px">
       <svg class="contour" viewBox=${`0 0 ${W} ${H}`} role="img" aria-label="Pitch of the reference and of your recording">
         <line x1=${PADX} x2=${W - PADX} y1=${H / 2} y2=${H / 2} stroke="#D6DAE5" stroke-dasharray="3 6"/>
         <text x=${PADX} y="18" font-size="11" fill="#626A8A" font-family="Onest, sans-serif">Higher</text><text x=${PADX} y=${H - 10} font-size="11" fill="#626A8A" font-family="Onest, sans-serif">Lower</text>
         ${refC ? html`<path class="c-ref tl-path draw" d=${path(refC, dur)} pathLength="1" style="stroke-width:4"/>` : null}
-        ${mine && mine.contour ? html`<path class="c-you tl-path draw" d=${path(mine.contour, dur)} pathLength="1" style="stroke:var(--saffron-deep);stroke-width:3.5"/>` : null}
+        ${mine && mine.contour ? html`<path class="c-you tl-path draw" d=${path(mine.contour, dur)} pathLength="1" style="stroke:var(--brand-accent);stroke-width:3.5"/>` : null}
       </svg>
-      <figcaption class="legend"><span><i style="background:var(--indigo)"></i>Reference</span><span><i style="background:var(--saffron-deep)"></i>You</span></figcaption>
+      <figcaption class="legend"><span><i style="background:var(--brand-primary)"></i>Reference</span><span><i style="background:var(--brand-accent)"></i>You</span></figcaption>
     </figure>
     <div style="margin:18px 0">${noRef ? html`<${Notice} tone="warn">${refSt.reason} Without reference audio there's no line to compare.${it.tones ? ' The tone pattern above is from a published source.' : ''}<//>`
       : html`<p class="t-small center-text">The reference is a stand-in AI voice. Its tones haven't been checked by a native speaker, so treat the line as a guide.</p>`}</div>
