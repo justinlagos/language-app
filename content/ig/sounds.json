@@ -1,0 +1,15 @@
+{
+  "note": "Pronunciation Studio sets. Tone-marked words are from a cited source. Vowel example words are draft.",
+  "sets": [
+    { "id": "vowels", "title": "The eight vowels", "summary": "a e i ị o ọ u ụ. Dotted vowels are separate sounds.",
+      "rows": [
+        { "label": "a", "item": "aha" }, { "label": "e", "item": "ego" },
+        { "label": "i", "item": "isi" }, { "label": "ị", "item": "inyinya" },
+        { "label": "o", "item": "oche" }, { "label": "ọ", "item": "oku" },
+        { "label": "u", "item": "uwe" }, { "label": "ụ", "item": "ulo" }
+      ] },
+    { "id": "tone-akwa", "title": "Tone: akwa", "summary": "Four words, the same letters, four tone patterns.", "tone": true,
+      "rows": [ { "label": "high high", "item": "akwa_cry" }, { "label": "high low", "item": "akwa_cloth" }, { "label": "low high", "item": "akwa_egg" }, { "label": "low low", "item": "akwa_bed" } ] },
+    { "id": "phrases", "title": "Phrases from your lessons", "summary": "Practise the rhythm of whole phrases you have learned.", "fromLearned": true, "rows": [] }
+  ]
+}

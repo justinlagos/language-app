@@ -1,0 +1,29 @@
+// Text-to-speech for approved clip ids only.
+// GET /api/tts?id=<clip id>&v=<content version>
+const { getClip } = require('./_lib/clips');
+const { providers } = require('./_lib/providers');
+
+module.exports = async (req, res) => {
+  const id = String((req.query && req.query.id) || '');
+  const clip = getClip(id);
+  if (!clip) return res.status(404).json({ error: 'unknown_clip' });
+  for (const p of providers) {
+    if (!p.configured()) continue;
+    const caps = p.capabilities();
+    if (!caps.tts || !caps.tts.languages.includes(clip.lang)) continue;
+    const out = await p.synthesize(clip);
+    if (out.ok) {
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('X-Audio-Status', caps.tts.status);
+      res.setHeader('X-Audio-Provider', p.id);
+      res.setHeader('X-Audio-Fallback-Voice', out.fallbackVoice ? '1' : '0');
+      res.setHeader('Access-Control-Expose-Headers', 'X-Audio-Status, X-Audio-Provider, X-Audio-Fallback-Voice');
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
+      return res.status(200).send(out.audio);
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(502).json({ error: out.error, provider: p.id });
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(503).json({ error: 'no_provider' });
+};

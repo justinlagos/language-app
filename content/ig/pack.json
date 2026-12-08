@@ -1,0 +1,29 @@
+{
+  "id": "ig",
+  "name": "Igbo",
+  "nativeName": "Asụsụ Igbo",
+  "status": "available",
+  "dialects": [
+    { "id": "standard", "name": "Standard Igbo (Igbo Izugbe)" },
+    { "id": "anambra", "name": "Anambra (Onitsha, Awka)" },
+    { "id": "imo", "name": "Imo (Owerri, Orlu)" },
+    { "id": "enugu", "name": "Enugu" },
+    { "id": "abia", "name": "Abia (Umuahia, Ohafia)" },
+    { "id": "delta", "name": "Delta (Anioma)" }
+  ],
+  "tones": { "inventory": ["H", "L", "D"], "labels": { "H": "high", "L": "low", "D": "downstep" } },
+  "orthography": { "letters": "a b ch d e f g gb gh gw h i ị j k kp kw l m n ñ nw ny o ọ p r s sh t u ụ v w y z", "toneMarksInEverydayText": false },
+  "greetingsByTime": [
+    { "from": 4, "to": 12, "item": "ututu_oma" },
+    { "from": 12, "to": 17, "item": "ehihie_oma" },
+    { "from": 17, "to": 24, "item": "mgbede_oma" },
+    { "from": 0, "to": 4, "item": "mgbede_oma" }
+  ],
+  "otherLanguages": [
+    { "id": "yo", "name": "Yoruba", "status": "planned" },
+    { "id": "ha", "name": "Hausa", "status": "planned" },
+    { "id": "pcm", "name": "Nigerian Pidgin", "status": "planned" },
+    { "id": "tw", "name": "Twi", "status": "planned" },
+    { "id": "sw", "name": "Swahili", "status": "planned" }
+  ]
+}

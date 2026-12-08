@@ -1,0 +1,463 @@
+{
+ "language": "ig",
+ "note": "AI-assisted draft in Standard Igbo. Every item needs native-speaker review before publication. Tone marks appear only where a source is cited.",
+ "defaults": {
+  "dialect": "standard",
+  "voice": "f1",
+  "validation": {
+   "status": "draft",
+   "by": "ai",
+   "reviewer": null,
+   "reviewedAt": null
+  }
+ },
+ "items": [
+  {
+   "id": "ndewo",
+   "ig": "Ndewo",
+   "en": "Hello",
+   "type": "phrase",
+   "accept": [
+    "Ndeewo"
+   ],
+   "note": "A respectful greeting for anyone, and the usual way to greet an elder. Also written Ndeewo."
+  },
+  {
+   "id": "nnoo",
+   "ig": "Nnọọ",
+   "en": "Welcome",
+   "type": "phrase",
+   "note": "Said to someone arriving. To more than one person: Unu nnọọ."
+  },
+  {
+   "id": "daalu",
+   "ig": "Daalụ",
+   "en": "Thank you",
+   "type": "phrase"
+  },
+  {
+   "id": "ee",
+   "ig": "Ee",
+   "en": "Yes",
+   "type": "word",
+   "pic": "yes"
+  },
+  {
+   "id": "mba",
+   "ig": "Mba",
+   "en": "No",
+   "type": "word",
+   "pic": "no"
+  },
+  {
+   "id": "kedu",
+   "ig": "Kedu?",
+   "en": "How are you?",
+   "type": "phrase",
+   "lit": "How is it?",
+   "note": "The short everyday greeting question."
+  },
+  {
+   "id": "o_di_mma",
+   "ig": "Ọ dị mma",
+   "en": "It's fine / I'm fine",
+   "type": "phrase",
+   "lit": "It is good",
+   "note": "The everyday answer to Kedu?"
+  },
+  {
+   "id": "kedu_ka_i_mere",
+   "ig": "Kedu ka ị mere?",
+   "en": "How are you doing?",
+   "type": "sentence",
+   "lit": "How is it that you are doing?"
+  },
+  {
+   "id": "adi_m_mma",
+   "ig": "Adị m mma",
+   "en": "I am well",
+   "type": "sentence",
+   "grammar": "g_m_after_verb",
+   "note": "m (I) comes after the verb dị. The a- at the start goes with the verb."
+  },
+  {
+   "id": "i_di_mma",
+   "ig": "Ị dị mma?",
+   "en": "Are you well?",
+   "type": "sentence"
+  },
+  {
+   "id": "adi_m_mma_daalu",
+   "ig": "Adị m mma, daalụ",
+   "en": "I'm well, thank you",
+   "type": "sentence",
+   "parts": [
+    "adi_m_mma",
+    "daalu"
+   ]
+  },
+  {
+   "id": "ututu_oma",
+   "ig": "Ụtụtụ ọma",
+   "en": "Good morning",
+   "type": "phrase",
+   "lit": "Good morning",
+   "pic": "sunrise",
+   "parts": [
+    "ututu",
+    "oma"
+   ]
+  },
+  {
+   "id": "ehihie_oma",
+   "ig": "Ehihie ọma",
+   "en": "Good afternoon",
+   "type": "phrase",
+   "pic": "sun",
+   "parts": [
+    "ehihie",
+    "oma"
+   ]
+  },
+  {
+   "id": "mgbede_oma",
+   "ig": "Mgbede ọma",
+   "en": "Good evening",
+   "type": "phrase",
+   "pic": "sunset",
+   "parts": [
+    "mgbede",
+    "oma"
+   ]
+  },
+  {
+   "id": "oma",
+   "ig": "ọma",
+   "en": "good",
+   "type": "word"
+  },
+  {
+   "id": "ututu",
+   "ig": "ụtụtụ",
+   "en": "morning",
+   "type": "word",
+   "pic": "sunrise"
+  },
+  {
+   "id": "ehihie",
+   "ig": "ehihie",
+   "en": "afternoon",
+   "type": "word",
+   "pic": "sun"
+  },
+  {
+   "id": "mgbede",
+   "ig": "mgbede",
+   "en": "evening",
+   "type": "word",
+   "pic": "sunset"
+  },
+  {
+   "id": "ka_o_di",
+   "ig": "Ka ọ dị",
+   "en": "Goodbye",
+   "type": "phrase",
+   "lit": "Let it be so",
+   "note": "A common way to take leave."
+  },
+  {
+   "id": "ka_emesia",
+   "ig": "Ka emesịa",
+   "en": "See you later",
+   "type": "phrase",
+   "lit": "Until later"
+  },
+  {
+   "id": "aha",
+   "ig": "aha",
+   "en": "name",
+   "type": "word"
+  },
+  {
+   "id": "isi",
+   "ig": "isi",
+   "en": "head",
+   "type": "word"
+  },
+  {
+   "id": "inyinya",
+   "ig": "ịnyịnya",
+   "en": "horse",
+   "type": "word"
+  },
+  {
+   "id": "ego",
+   "ig": "ego",
+   "en": "money",
+   "type": "word"
+  },
+  {
+   "id": "oche",
+   "ig": "oche",
+   "en": "chair",
+   "type": "word"
+  },
+  {
+   "id": "oku",
+   "ig": "ọkụ",
+   "en": "fire",
+   "type": "word"
+  },
+  {
+   "id": "uwe",
+   "ig": "uwe",
+   "en": "clothes",
+   "type": "word"
+  },
+  {
+   "id": "ulo",
+   "ig": "ụlọ",
+   "en": "house",
+   "type": "word"
+  },
+  {
+   "id": "akwa_cry",
+   "ig": "akwa",
+   "toneMarked": "ákwá",
+   "en": "cry",
+   "type": "word",
+   "tones": [
+    "H",
+    "H"
+   ],
+   "syllables": [
+    "á",
+    "kwá"
+   ],
+   "source": "Harvard University Igbo language materials, elias.fas.harvard.edu/node/277"
+  },
+  {
+   "id": "akwa_cloth",
+   "ig": "akwa",
+   "toneMarked": "ákwà",
+   "en": "cloth",
+   "type": "word",
+   "tones": [
+    "H",
+    "L"
+   ],
+   "syllables": [
+    "á",
+    "kwà"
+   ],
+   "source": "Harvard University Igbo language materials, elias.fas.harvard.edu/node/277"
+  },
+  {
+   "id": "akwa_egg",
+   "ig": "akwa",
+   "toneMarked": "àkwá",
+   "en": "egg",
+   "type": "word",
+   "tones": [
+    "L",
+    "H"
+   ],
+   "syllables": [
+    "à",
+    "kwá"
+   ],
+   "source": "Harvard University Igbo language materials, elias.fas.harvard.edu/node/277"
+  },
+  {
+   "id": "akwa_bed",
+   "ig": "akwa",
+   "toneMarked": "àkwà",
+   "en": "bed",
+   "type": "word",
+   "tones": [
+    "L",
+    "L"
+   ],
+   "syllables": [
+    "à",
+    "kwà"
+   ],
+   "source": "Harvard University Igbo language materials, elias.fas.harvard.edu/node/277"
+  },
+  {
+   "id": "m",
+   "ig": "m",
+   "en": "I, me, my",
+   "type": "word"
+  },
+  {
+   "id": "gi",
+   "ig": "gị",
+   "en": "you, your",
+   "type": "word"
+  },
+  {
+   "id": "aha_m",
+   "ig": "aha m",
+   "en": "my name",
+   "type": "phrase",
+   "grammar": "g_possessive"
+  },
+  {
+   "id": "aha_gi",
+   "ig": "aha gị",
+   "en": "your name",
+   "type": "phrase",
+   "grammar": "g_possessive"
+  },
+  {
+   "id": "kedu_aha_gi",
+   "ig": "Kedu aha gị?",
+   "en": "What is your name?",
+   "type": "sentence",
+   "lit": "How is your name?"
+  },
+  {
+   "id": "aha_m_bu_ada",
+   "ig": "Aha m bụ Ada",
+   "en": "My name is Ada",
+   "type": "sentence",
+   "frame": "Aha m bụ {name}",
+   "slot": "name"
+  },
+  {
+   "id": "aha_m_bu_chidi",
+   "ig": "Aha m bụ Chidi",
+   "en": "My name is Chidi",
+   "type": "sentence",
+   "frame": "Aha m bụ {name}",
+   "slot": "name",
+   "voice": "m1"
+  },
+  {
+   "id": "obi_di_m_uto",
+   "ig": "Obi dị m ụtọ ịhụ gị",
+   "en": "I'm happy to see you",
+   "type": "sentence",
+   "lit": "My heart is sweet to see you",
+   "note": "Used on meeting someone, including for the first time."
+  },
+  {
+   "id": "ebee_ka_i_bi",
+   "ig": "Ebee ka ị bi?",
+   "en": "Where do you live?",
+   "type": "sentence"
+  },
+  {
+   "id": "ebi_m_na_london",
+   "ig": "Ebi m na London",
+   "en": "I live in London",
+   "type": "sentence",
+   "grammar": "g_vowel_prefix",
+   "frame": "Ebi m na {place}",
+   "slot": "place",
+   "note": "bi (live) takes the prefix e-, so: Ebi m."
+  },
+  {
+   "id": "ebi_m_na_enugu",
+   "ig": "Ebi m na Enugu",
+   "en": "I live in Enugu",
+   "type": "sentence",
+   "frame": "Ebi m na {place}",
+   "slot": "place",
+   "voice": "m1"
+  },
+  {
+   "id": "na",
+   "ig": "na",
+   "en": "in, at",
+   "type": "word"
+  },
+  {
+   "id": "biko",
+   "ig": "Biko",
+   "en": "Please",
+   "type": "word"
+  },
+  {
+   "id": "ndo",
+   "ig": "Ndo",
+   "en": "Sorry",
+   "type": "word",
+   "note": "Sympathy: said when someone is hurt or upset. It is not an admission of fault."
+  },
+  {
+   "id": "gbaghara_m",
+   "ig": "Gbaghara m",
+   "en": "Excuse me / Forgive me",
+   "type": "phrase"
+  },
+  {
+   "id": "biko_gbaghara_m",
+   "ig": "Biko, gbaghara m",
+   "en": "Please forgive me",
+   "type": "sentence",
+   "parts": [
+    "biko",
+    "gbaghara_m"
+   ]
+  },
+  {
+   "id": "o_dighi_nsogbu",
+   "ig": "Ọ dịghị nsogbu",
+   "en": "No problem",
+   "type": "phrase",
+   "lit": "There is no trouble"
+  },
+  {
+   "id": "mmiri",
+   "ig": "mmiri",
+   "en": "water",
+   "type": "word",
+   "pic": "water"
+  },
+  {
+   "id": "nri",
+   "ig": "nri",
+   "en": "food",
+   "type": "word",
+   "pic": "food"
+  },
+  {
+   "id": "achoro_m_mmiri",
+   "ig": "Achọrọ m mmiri",
+   "en": "I want water",
+   "type": "sentence",
+   "grammar": "g_m_after_verb",
+   "frame": "Achọrọ m {thing}"
+  },
+  {
+   "id": "achoro_m_nri",
+   "ig": "Achọrọ m nri",
+   "en": "I want food",
+   "type": "sentence",
+   "frame": "Achọrọ m {thing}",
+   "voice": "m1"
+  },
+  {
+   "id": "i_choro_mmiri",
+   "ig": "Ị chọrọ mmiri?",
+   "en": "Do you want water?",
+   "type": "sentence"
+  },
+  {
+   "id": "kedu_ihe_i_choro",
+   "ig": "Kedu ihe ị chọrọ?",
+   "en": "What do you want?",
+   "type": "sentence",
+   "lit": "How is the thing you want?"
+  },
+  {
+   "id": "achoghi_m",
+   "ig": "Achọghị m",
+   "en": "I don't want (it)",
+   "type": "phrase",
+   "note": "-ghị makes the verb negative."
+  }
+ ]
+}

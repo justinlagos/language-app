@@ -1,0 +1,30 @@
+{
+  "note": "AI-assisted draft explanations. Needs review by an Igbo teacher.",
+  "points": [
+    { "id": "g_m_after_verb", "level": "foundation", "title": "I comes after the verb",
+      "summary": "m (I) sits after the verb, and the verb takes a vowel at the front.",
+      "body": ["In English, I comes before the verb. In Igbo, m comes after it.", "The verb also takes a vowel at the front, a- or e-. Which one depends on the verb's vowels (see Vowel groups)."],
+      "examples": [{ "item": "adi_m_mma" }, { "item": "achoro_m_mmiri" }, { "item": "ebi_m_na_london" }] },
+    { "id": "g_possessive", "level": "foundation", "title": "My and your come after the noun",
+      "summary": "aha m is my name. aha gị is your name.",
+      "body": ["Words for my and your follow the thing they belong to.", "m means my (and also I or me). gị means your (and also you)."],
+      "examples": [{ "item": "aha_m" }, { "item": "aha_gi" }, { "item": "kedu_aha_gi" }] },
+    { "id": "g_vowel_prefix", "level": "foundation", "title": "Vowel groups",
+      "summary": "Igbo vowels form two groups. Words usually keep to one group.",
+      "body": ["Group one: a, ị, ọ, ụ. Group two: e, i, o, u.", "The prefix on a verb matches the verb's group. dị (be) is group one, so Adị m. bi (live) is group two, so Ebi m."],
+      "examples": [{ "item": "adi_m_mma" }, { "item": "ebi_m_na_london" }] },
+    { "id": "g_dotted", "level": "foundation", "title": "Dotted letters are separate letters",
+      "summary": "i and ị, o and ọ, u and ụ are different sounds. Leaving out a dot can change the word.",
+      "body": ["Igbo has eight vowels: a, e, i, ị, o, ọ, u, ụ.", "The dotted vowels are made with the tongue root further back. They sound more open.", "Write the dots. On a phone keyboard, hold the letter down to find them, or use the letter buttons in this app."],
+      "examples": [{ "item": "isi" }, { "item": "inyinya" }, { "item": "oche" }, { "item": "oku" }, { "item": "uwe" }, { "item": "ulo" }] },
+    { "id": "g_tone", "level": "foundation", "title": "Tone changes meaning",
+      "summary": "The same letters can be different words depending on the pitch of each syllable.",
+      "body": ["Igbo is a tone language. Each syllable has a high or low pitch, and pitch can also step down.", "Everyday writing usually leaves tone unmarked. Learning materials mark high with an acute accent (á) and low with a grave accent (à).", "akwa can mean cry, cloth, egg or bed."],
+      "examples": [{ "item": "akwa_cry" }, { "item": "akwa_cloth" }, { "item": "akwa_egg" }, { "item": "akwa_bed" }],
+      "source": "Harvard University Igbo language materials, elias.fas.harvard.edu/node/277" },
+    { "id": "g_negative", "level": "foundation", "title": "Saying no with -ghị",
+      "summary": "-ghị on the verb makes it negative: Achọrọ m (I want), Achọghị m (I don't want).",
+      "body": ["The negative form replaces the ending of the verb with -ghị (or -ghi in the other vowel group).", "Ọ dị mma (it is good) becomes Ọ dịghị mma (it is not good). Ọ dịghị nsogbu means there is no problem."],
+      "examples": [{ "item": "achoro_m_mmiri" }, { "item": "achoghi_m" }, { "item": "o_dighi_nsogbu" }] }
+  ]
+}

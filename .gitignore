@@ -1,0 +1,7 @@
+node_modules/
+dist/
+_testfonts/
+tools/out/
+*.png
+.DS_Store
+.env*

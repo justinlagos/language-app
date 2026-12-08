@@ -1,0 +1,38 @@
+{
+  "note": "Guided conversations. Fixed scripts with branches. Partner lines are draft Igbo for native review.",
+  "conversations": [
+    { "id": "morning-greeting", "title": "Good morning", "setting": "Greeting a neighbour in the morning", "level": "foundation", "unlock": "u1l3", "minutes": 2, "voice": "m1",
+      "turns": [
+        { "id": "p1", "who": "partner", "ig": "Ụtụtụ ọma!", "en": "Good morning!" },
+        { "id": "l1", "who": "learner", "goal": "Greet them back.", "expect": [{ "item": "ututu_oma" }, { "item": "ndewo" }] },
+        { "id": "p2", "who": "partner", "ig": "Kedu ka ị mere?", "en": "How are you doing?" },
+        { "id": "l2", "who": "learner", "goal": "Say you're well, and thank them.", "expect": [{ "item": "adi_m_mma_daalu" }, { "item": "adi_m_mma" }, { "item": "o_di_mma" }] },
+        { "id": "l3", "who": "learner", "goal": "Ask if they are well.", "expect": [{ "item": "i_di_mma" }, { "item": "kedu" }] },
+        { "id": "p3", "who": "partner", "ig": "Ee, adị m mma.", "en": "Yes, I'm well." },
+        { "id": "l4", "who": "learner", "goal": "Say goodbye.", "expect": [{ "item": "ka_o_di" }, { "item": "ka_emesia" }] },
+        { "id": "p4", "who": "partner", "ig": "Ka ọ dị!", "en": "Goodbye!", "end": true }
+      ] },
+    { "id": "meeting-someone", "title": "Meeting someone", "setting": "Meeting someone for the first time", "level": "foundation", "unlock": "u1l6", "minutes": 3, "voice": "f1",
+      "turns": [
+        { "id": "p1", "who": "partner", "ig": "Ndewo!", "en": "Hello!" },
+        { "id": "l1", "who": "learner", "goal": "Say hello.", "expect": [{ "item": "ndewo" }] },
+        { "id": "p2", "who": "partner", "ig": "Kedu aha gị?", "en": "What is your name?" },
+        { "id": "l2", "who": "learner", "goal": "Tell them your name.", "expect": [{ "item": "aha_m_bu_ada", "personal": "name" }] },
+        { "id": "p3", "who": "partner", "ig": "Obi dị m ụtọ ịhụ gị. Ebee ka ị bi?", "en": "I'm happy to see you. Where do you live?" },
+        { "id": "l3", "who": "learner", "goal": "Say where you live.", "expect": [{ "item": "ebi_m_na_london", "personal": "place" }] },
+        { "id": "l4", "who": "learner", "goal": "Ask them their name.", "expect": [{ "item": "kedu_aha_gi" }] },
+        { "id": "p4", "who": "partner", "ig": "Aha m bụ Ada. Ka emesịa!", "en": "My name is Ada. See you later!" },
+        { "id": "l5", "who": "learner", "goal": "Say see you later.", "expect": [{ "item": "ka_emesia" }, { "item": "ka_o_di" }], "end": true }
+      ] },
+    { "id": "asking-for-water", "title": "Something to drink", "setting": "Visiting someone's home", "level": "foundation", "unlock": "u2l1", "minutes": 3, "voice": "m1",
+      "turns": [
+        { "id": "p1", "who": "partner", "ig": "Nnọọ! Kedu ihe ị chọrọ?", "en": "Welcome! What do you want?" },
+        { "id": "l1", "who": "learner", "goal": "Say you want water.", "expect": [{ "item": "achoro_m_mmiri" }] },
+        { "id": "p2", "who": "partner", "ig": "Ọ dị mma. Ị chọrọ nri?", "en": "Fine. Do you want food?" },
+        { "id": "l2", "who": "learner", "goal": "Say yes or no.", "expect": [{ "item": "ee", "next": "p3a" }, { "item": "mba", "next": "p3b" }, { "item": "achoghi_m", "next": "p3b" }] },
+        { "id": "p3a", "who": "partner", "ig": "Ọ dị mma.", "en": "All right.", "next": "l3" },
+        { "id": "p3b", "who": "partner", "ig": "Ọ dịghị nsogbu.", "en": "No problem.", "next": "l3" },
+        { "id": "l3", "who": "learner", "goal": "Thank them.", "expect": [{ "item": "daalu" }], "end": true }
+      ] }
+  ]
+}

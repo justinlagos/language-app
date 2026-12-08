@@ -1,0 +1,17 @@
+{
+  "note": "Optional proficiency check. Items rise in difficulty. It stops early after three misses in a row.",
+  "items": [
+    { "id": "d1", "skill": "listen", "item": "ndewo", "options": ["Hello", "Thank you", "Goodbye"], "answer": 0, "unit": "u1l1" },
+    { "id": "d2", "skill": "read", "item": "daalu", "options": ["Please", "Thank you", "Sorry"], "answer": 1, "unit": "u1l1" },
+    { "id": "d3", "skill": "listen", "item": "kedu_ka_i_mere", "options": ["Where are you going?", "How are you doing?", "What is your name?"], "answer": 1, "unit": "u1l2" },
+    { "id": "d4", "skill": "listen", "item": "mgbede_oma", "options": ["Good morning", "Good afternoon", "Good evening"], "answer": 2, "unit": "u1l3" },
+    { "id": "d5", "skill": "listen", "item": "kedu_aha_gi", "options": ["What is your name?", "Where do you live?", "What do you want?"], "answer": 0, "unit": "u1l5" },
+    { "id": "d6", "skill": "listen", "item": "ebee_ka_i_bi", "options": ["When did you arrive?", "Where do you live?", "Who is that?"], "answer": 1, "unit": "u1l6" },
+    { "id": "d7", "skill": "listen", "item": "o_dighi_nsogbu", "options": ["No problem", "I don't know", "It is late"], "answer": 0, "unit": "u1l7" },
+    { "id": "d8", "skill": "listen", "item": "kedu_ihe_i_choro", "options": ["What do you want?", "How much is it?", "Are you well?"], "answer": 0, "unit": "u2l1" },
+    { "id": "d9", "skill": "construct", "item": "adi_m_mma_daalu", "unit": "u1l2" },
+    { "id": "d10", "skill": "recall", "item": "daalu", "unit": "u1l1" },
+    { "id": "d11", "skill": "construct", "item": "ebi_m_na_enugu", "unit": "u1l6" },
+    { "id": "d12", "skill": "speak", "item": "kedu_ka_i_mere", "prompt": "Someone asks you: Kedu ka ị mere? Answer out loud, without help.", "unit": "u1l2" }
+  ]
+}

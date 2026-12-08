@@ -1,0 +1,14 @@
+{
+  "note": "Short spoken English instructions for young children. Language independent.",
+  "lines": {
+    "listen_repeat": "Listen, then say it.",
+    "your_turn": "Your turn. Say it.",
+    "which_heard": "Which one did you hear?",
+    "pick_meaning": "Tap what it means.",
+    "well_done": "Well done!",
+    "try_again": "Try again.",
+    "great_speaking": "Great speaking!",
+    "lesson_done": "You finished the lesson!",
+    "which_greeting": "Which one would you say?"
+  }
+}
