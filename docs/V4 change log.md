@@ -44,5 +44,6 @@
 
 - `tools/content_check.py`: ok. Igbo 12 units, 13 lessons, 56 items; Yoruba 12 units, 9 lessons, 50 items; all lessons unreviewed drafts.
 - `tools/lessons.py`: every built lesson completed in Yoruba and Igbo and in young-child mode; no console errors. (The unit check is failed on purpose by the generic answers; Igbo Unit 2 stays locked behind it.)
-- `tools/a11y_scan.py`: 20 routes, 2 languages, 8 widths: no horizontal overflow; axe (WCAG 2.0, 2.1, 2.2 A and AA rules) at 390 and 1440: see Test build notes for the final run.
-- `tools/review_export.py`: 19 screens and states at 8 widths (152 renders). Remaining findings after fixes are listed in Test build notes.
+- `tools/a11y_scan.py`: 20 routes, 2 languages, 8 widths (320 loads, 375 with reduced motion): no horizontal overflow. axe-core with WCAG 2.0, 2.1 and 2.2 A and AA rules at 390 and 1440 in both languages: no violations. (First run found label-in-name mismatches on the sidebar and lesson path links; fixed.)
+- `tools/review_export.py`: 19 screens and states at 8 widths, 152 renders, 5,164 measured components, 2,107 focus stops. First run found targets under 44px (language button, avatar, standalone links, speed and segment buttons, chips); fixed. Final run: one rule fires, the stretched-link overlap on the two Welcome language cards (16 renders), kept by decision above. No contrast, token, font, name, focus-visibility, overflow or console findings.
+- Live check (`tools/prod_check.py` on https://language-app-xi-eosin.vercel.app after deploy fbfd048): all routes render, no console errors, no overflow, Igbo and Yoruba audio returns 200 from eleven_v3 with the stand-in voice flag.
