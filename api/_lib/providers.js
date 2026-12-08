@@ -10,12 +10,18 @@ const ELEVENLABS_DEFAULT_VOICES = {
   m1: 'ideEOMYLgcyF9rr94ycz', // Igbo lines, male voice
   en: 'oMOr93P0PMQVUWoMChOG'  // spoken English instructions
 };
-const ELEVENLABS_FALLBACK_VOICE = 'EXAVITQu4vr4xnSDxMaL'; // stock voice, used only if a library voice is refused
+// Stock voices every ElevenLabs plan can use through the API, one per role. Used only when a
+// library voice is refused (free plans cannot use library voices through the API).
+const ELEVENLABS_STOCK_VOICES = { f1: 'EXAVITQu4vr4xnSDxMaL', m1: 'JBFqnCBsd6RMkjVDRZzb', en: 'EXAVITQu4vr4xnSDxMaL' };
+const ELEVENLABS_LAST_RESORT = 'EXAVITQu4vr4xnSDxMaL';
+// Voices refused for plan reasons in this instance, so each request does not retry them.
+const refused = new Set();
 
-function elevenVoices() {
-  try { return Object.assign({}, ELEVENLABS_DEFAULT_VOICES, JSON.parse(process.env.ELEVENLABS_VOICE_MAP || '{}')); }
-  catch (e) { return ELEVENLABS_DEFAULT_VOICES; }
+function parseMap(name, base) {
+  try { return Object.assign({}, base, JSON.parse(process.env[name] || '{}')); } catch (e) { return base; }
 }
+const elevenVoices = () => parseMap('ELEVENLABS_VOICE_MAP', ELEVENLABS_DEFAULT_VOICES);
+const stockVoices = () => parseMap('ELEVENLABS_STOCK_MAP', ELEVENLABS_STOCK_VOICES);
 
 const elevenlabs = {
   id: 'elevenlabs',
@@ -31,8 +37,9 @@ const elevenlabs = {
   async synthesize(clip) {
     const key = process.env.ELEVENLABS_API_KEY;
     if (!key) return { ok: false, error: 'not_configured' };
-    const voices = elevenVoices();
-    const voiceIds = [voices[clip.voice] || voices.f1, ELEVENLABS_FALLBACK_VOICE];
+    const preferred = elevenVoices()[clip.voice] || elevenVoices().f1;
+    const stock = stockVoices()[clip.voice] || ELEVENLABS_LAST_RESORT;
+    const voiceIds = [...new Set([preferred, stock, ELEVENLABS_LAST_RESORT])].filter((v) => !refused.has(v));
     const models = [process.env.ELEVENLABS_MODEL, 'eleven_v3', 'eleven_multilingual_v2'].filter(Boolean);
     let last = '';
     for (const voiceId of voiceIds) {
@@ -44,12 +51,15 @@ const elevenlabs = {
             body: JSON.stringify({ text: clip.text, model_id: model })
           });
           if (r.ok) {
-            return { ok: true, audio: Buffer.from(await r.arrayBuffer()), model, voiceId, fallbackVoice: voiceId === ELEVENLABS_FALLBACK_VOICE };
+            const stand = voiceId !== preferred;
+            console.info(`elevenlabs ok voice=${voiceId} model=${model} standIn=${stand}`);
+            return { ok: true, audio: Buffer.from(await r.arrayBuffer()), model, voiceId, fallbackVoice: stand };
           }
           last = `${r.status} ${(await r.text()).slice(0, 300)}`;
-          // Logged without the key, so refusals (for example a plan limit on library voices) can be diagnosed.
+          // Logged without the key, so refusals can be diagnosed.
           console.warn(`elevenlabs refused voice=${voiceId} model=${model}: ${last}`);
           if (r.status === 401) return { ok: false, error: 'bad_key', detail: last };
+          if (r.status === 402 || /paid_plan_required/.test(last)) { refused.add(voiceId); break; }
         } catch (e) { last = String(e).slice(0, 200); }
       }
     }
