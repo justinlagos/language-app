@@ -5,7 +5,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), url = 
 const ROOT = process.argv[2];
 const PORT = +process.argv[3] || 8790;
 const MOCK = process.env.MOCK_VOICE === '1';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' };
 
 function wav(tones, dur = 0.7) {
   const sr = 22050, n = Math.floor(sr * dur), data = Buffer.alloc(n * 2);
@@ -60,7 +60,7 @@ http.createServer(async (req, res) => {
       return await require(f)(req, shim(res));
     }
     let p = path.join(ROOT, decodeURIComponent(u.pathname));
-    if (u.pathname === '/' || !path.extname(p)) p = path.join(ROOT, 'index.html');
+    if (!path.extname(p)) { const d = path.join(p, 'index.html'); p = fs.existsSync(d) ? d : path.join(ROOT, 'index.html'); }
     if (!p.startsWith(ROOT) || !fs.existsSync(p)) { res.statusCode = 404; return res.end('not found'); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
     fs.createReadStream(p).pipe(res);

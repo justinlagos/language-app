@@ -7,11 +7,12 @@ Igbo language course for children and adults: structured curriculum, listening, 
     node tools/server.js "$PWD" 8790              # static files and the real /api functions
     MOCK_VOICE=1 node tools/server.js "$PWD" 8790 # same, with a test tone instead of a voice provider
 
-Open http://localhost:8790.
+Open http://localhost:8790 for the landing page and http://localhost:8790/app/ for the app. Test scripts take the app address as their base, for example `python3 tools/walk.py http://localhost:8790/app/ out yo`.
 
 ## Structure
 
-- `index.html`, `styles.css`: shell and design system
+- `index.html`, `img/`: marketing landing page (served at `/`)
+- `app/index.html`, `styles.css`: app shell and design system (served at `/app/`)
 - `src/`: app (Preact and htm, ES modules, hash router)
   - `engine/`: content loader, curriculum builder, answer checking, learner model, planner, proficiency check
   - `exercises/`: 15 exercise types

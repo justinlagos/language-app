@@ -2,18 +2,570 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#FFFFFF">
-<meta name="description" content="A structured course in Igbo and Yoruba for children and adults: listening, speaking, reading, writing and conversation, with tone taught from the first day.">
-<title>Learn Igbo and Yoruba</title>
+<title>You understand every word. Now answer back | Igbo and Yoruba</title>
+<meta name="description" content="A course in Igbo and Yoruba for people who grew up hearing the language and never got to speak it. Five minutes a lesson. Out loud from lesson one.">
+<meta property="og:title" content="You understand every word. Now answer back">
+<meta property="og:description" content="Igbo and Yoruba for families abroad. Five minutes a lesson. Out loud from lesson one.">
+<meta property="og:image" content="/img/kitchen-1600.jpg">
+<meta property="og:type" content="website">
 <link rel="preload" href="/fonts/noto-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/noto-sans-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
-<link rel="modulepreload" href="/vendor/preact.js">
+<style>
+@font-face{font-family:'Noto Sans';font-style:normal;font-display:swap;font-weight:100 900;src:url('/fonts/noto-sans-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0301,U+0304,U+0308,U+0323,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Noto Sans';font-style:normal;font-display:swap;font-weight:100 900;src:url('/fonts/noto-sans-latin-ext.woff2') format('woff2');unicode-range:U+0100-024F,U+02C7-02DD,U+0300-036F,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:'Noto Sans';font-style:normal;font-display:swap;font-weight:100 900;src:url('/fonts/noto-sans-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+:root{--blue:#2938C8;--blue-h:#202DAA;--orange:#FF7048;--ink:#17192A;--ink2:#586176;--bg:#FFFFFF;--surf:#F2F4F8;--sel:#EAEDFF;--lav:#B7C2FF;--line:#D9DEE8;--ctl:#7A8499;--night:#101323;--night2:#1A1E31;--night-line:#3A3E4E;--night-ink2:#AAB1C5;--ok:#08765C;--ease:cubic-bezier(.22,1,.36,1);--pad:clamp(20px,4vw,56px);--gap:clamp(12px,1.6vw,20px);--r:clamp(24px,2.6vw,36px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Noto Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55;overflow-x:hidden}
+h1,h2,h3,p,ul,figure{margin:0;padding:0}
+ul{list-style:none}
+img{display:block;max-width:100%;height:auto;background:var(--surf)}
+a{color:var(--blue)}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+.dark :focus-visible,.onblue :focus-visible{outline-color:#fff}
+.wrap{max-width:1320px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.sec{padding-top:clamp(72px,10vw,150px);padding-bottom:clamp(72px,10vw,150px)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+
+/* type */
+.d1{font-size:clamp(37px,7.1vw,92px);line-height:.94;font-weight:620;letter-spacing:-.05em}
+.d2{font-size:clamp(34px,5.4vw,80px);line-height:.98;font-weight:620;letter-spacing:-.042em;text-wrap:balance}
+.d3{font-size:clamp(26px,3vw,40px);line-height:1.08;font-weight:640;letter-spacing:-.03em}
+.d4{font-size:21px;line-height:1.25;font-weight:680;letter-spacing:-.015em}
+.side{font-size:16px;line-height:1.5;color:var(--ink2);max-width:30ch}
+.dark .side{color:var(--night-ink2)}
+.lede{font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--ink2)}
+.dark .lede{color:var(--night-ink2)}
+.micro{font-size:14.5px;color:var(--ink2)}
+.blue{color:var(--blue)}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;border:1.5px solid currentColor;font-size:13.5px;font-weight:620;letter-spacing:.01em}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:0 28px;border-radius:999px;font-weight:640;font-size:17px;text-decoration:none;border:0;transition:transform .2s var(--ease),background .2s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-p{background:var(--blue);color:#fff}.btn-p:hover{background:var(--blue-h)}
+.btn-k{background:var(--ink);color:#fff}.btn-k:hover{background:#000}
+.btn-w{background:#fff;color:var(--ink)}.btn-w:hover{background:var(--sel)}
+.go{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .25s var(--ease)}
+a:hover > .go,.go:hover{transform:rotate(45deg)}
+.txt-link{font-weight:620;color:var(--ink);text-underline-offset:5px;text-decoration-thickness:1.5px}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#fff;transition:box-shadow .26s var(--ease)}
+.nav.stuck{box-shadow:0 1px 0 var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.mark{display:inline-flex;align-items:center;gap:7px;font-weight:720;font-size:25px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}
+.mark i{width:9px;height:9px;border-radius:50%;background:var(--orange);display:block;margin-top:7px}
+.seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--surf)}
+.seg a{display:flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:560;transition:background .2s var(--ease)}
+.seg a:hover{background:#fff}
+.nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+@media (max-width:900px){.seg{display:none}}
+
+/* hero */
+.hero{padding-top:clamp(112px,11vw,168px);position:relative}
+.hero-top{align-items:end;row-gap:28px}
+.hero-side{grid-column:1/5;display:flex;flex-direction:column;gap:22px;padding-bottom:10px}
+.hero-h{grid-column:5/13}.hero-h span{display:block;text-wrap:balance}
+.badge{width:48px;height:48px;border-radius:50%;background:var(--orange);display:grid;place-items:center}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
+.toneline{position:absolute;right:0;top:0;width:min(62vw,900px);height:auto;z-index:-1;pointer-events:none}
+.toneline path{fill:none;stroke:var(--orange);stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.cards{margin-top:clamp(40px,5vw,72px);row-gap:var(--gap)}
+.c{border-radius:var(--r);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.c-photo{grid-column:1/7;min-height:clamp(320px,36vw,500px);text-decoration:none;color:var(--ink)}
+.c-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 30%;transition:transform 1.2s var(--ease)}
+.c-photo:hover img{transform:scale(1.03)}
+.lesson{position:relative;margin:auto auto 16px 16px;background:#fff;border-radius:24px;padding:16px 16px 16px 22px;display:flex;align-items:center;gap:22px;max-width:calc(100% - 32px)}
+.lesson small{display:block;font-size:13.5px;color:var(--ink2);font-weight:560}
+.lesson b{display:block;font-size:19px;font-weight:680;letter-spacing:-.015em;line-height:1.25}
+.c-mid{grid-column:7/10;display:grid;grid-template-rows:1.25fr 1fr;gap:var(--gap)}
+.c-word{background:var(--lav);padding:22px}
+.c-turn{background:var(--orange);padding:22px;justify-content:space-between}
+.c-tone{grid-column:10/13;background:var(--blue);color:#fff;padding:22px}
+.c-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.word{font-size:clamp(40px,4.3vw,64px);line-height:1;font-weight:640;letter-spacing:-.04em;margin-top:auto}
+.word + p{font-size:17px;margin-top:6px;font-weight:520}
+.spk{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.c-tone svg.tl{width:min(150px,70%);height:auto;margin-top:auto;display:block}
+.c-tone .word{margin-top:10px;white-space:nowrap}
+.c-tone .note{font-size:14.5px;line-height:1.45;color:var(--sel);margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.28)}
+.c-turn b{font-size:clamp(22px,2.1vw,28px);line-height:1.08;font-weight:660;letter-spacing:-.03em;display:block}
+.mic{width:56px;height:56px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+@media (max-width:1000px){
+.hero-side{grid-column:1/13;order:2;padding-bottom:0}.hero-h{grid-column:1/13}
+.c-photo{grid-column:1/13;min-height:112vw;max-height:560px}.c-photo img{object-position:74% 30%}
+.c-mid{grid-column:1/7;grid-template-rows:auto auto}.c-tone{grid-column:7/13}
+.c-word{min-height:190px}.c-turn{min-height:150px;gap:18px}
+.toneline{display:none}
+}
+@media (max-width:520px){.c-tone .word{font-size:31px}.c-word .word{font-size:38px}.c-word,.c-turn,.c-tone{padding:18px}.c-tone .note{display:none}.lesson{gap:12px;padding:12px 12px 12px 18px}.lesson b{font-size:17px}}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gap);margin-top:clamp(64px,8vw,120px)}
+.fact{padding-top:22px;border-top:1.5px solid var(--ink)}
+.fact b{display:block;font-size:clamp(44px,5.6vw,84px);line-height:.95;font-weight:620;letter-spacing:-.05em}
+.fact span{display:block;margin-top:12px;color:var(--ink2);font-size:16px;max-width:19ch}
+@media (max-width:760px){.facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}}
+
+/* split heads */
+.head{row-gap:18px;align-items:start}
+.head .side{grid-column:1/5;padding-top:.9em}
+.head .main{grid-column:5/13}
+@media (max-width:1000px){.head .side,.head .main{grid-column:1/13}.head .side{padding-top:0}}
+
+/* cut-out photos */
+.cut{border-radius:var(--r) var(--r) var(--r) clamp(90px,12vw,170px);overflow:hidden}
+.cut.r{border-radius:var(--r) clamp(90px,12vw,170px) var(--r) var(--r)}
+.cut img{width:100%;height:100%;object-fit:cover}
+
+/* generations */
+.gen{background:var(--night);color:#fff}
+.gen-body{margin-top:clamp(40px,5vw,72px);row-gap:36px;align-items:start}
+.gen-fig{grid-column:1/5}
+.gen-fig .cut{aspect-ratio:3/4}
+.gen-fig figcaption{margin-top:16px;font-size:15.5px;color:var(--night-ink2);max-width:26ch}
+.gen-list{grid-column:5/13;border-top:1px solid var(--night-line)}
+.gen-list li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);column-gap:var(--gap);padding:clamp(22px,2.6vw,36px) 0;border-bottom:1px solid var(--night-line);align-items:baseline}
+.gen-list .who{font-size:15px;font-weight:620;color:var(--lav)}
+.gen-list .what{font-size:clamp(30px,4.4vw,64px);font-weight:620;letter-spacing:-.045em;line-height:1}
+.gen-list p{grid-column:2;color:var(--night-ink2);font-size:17px;margin-top:10px;max-width:38ch}
+.gen-list li.hot .what{color:var(--orange)}
+.gen-close{grid-column:5/13;font-size:clamp(20px,2vw,27px);line-height:1.35;font-weight:560;letter-spacing:-.015em;max-width:32ch}
+@media (max-width:1000px){.gen-fig{grid-column:1/13;max-width:420px}.gen-list,.gen-close{grid-column:1/13}.gen-list li{grid-template-columns:minmax(0,1fr)}.gen-list p{grid-column:1}.gen-list .who{margin-bottom:8px}}
+
+/* statement */
+.say{row-gap:40px;align-items:center}
+.say-text{grid-column:1/8}
+.say-text .lede{max-width:46ch}
+.say-text .lede + .lede{margin-top:16px}
+.say-fig{grid-column:8/13;position:relative;padding-bottom:36px}
+.say-fig .cut{aspect-ratio:4/5}
+.note-card{position:absolute;left:-28px;bottom:0;background:var(--ink);color:#fff;border-radius:24px;padding:16px 22px 16px 16px;display:flex;align-items:center;gap:14px;max-width:calc(100% - 8px)}
+.note-card b{display:block;font-weight:660;font-size:17px;line-height:1.25}
+.note-card small{display:block;font-size:13.5px;color:var(--night-ink2);line-height:1.3;margin-top:2px}
+.note-card .dot{width:44px;height:44px;border-radius:50%;background:var(--orange);display:grid;place-items:center;flex:none}
+@media (max-width:1000px){.say-text,.say-fig{grid-column:1/13}.note-card{left:12px}}
+
+/* picker */
+.pick{background:var(--surf)}
+.pick-grid{margin-top:clamp(36px,4.6vw,64px);row-gap:var(--gap);align-items:start}
+.lv-list{grid-column:1/7;display:flex;flex-direction:column;gap:10px}
+.lv{min-height:76px;text-align:left;padding:18px 24px;border-radius:24px;border:2px solid transparent;background:#fff;color:var(--ink);font-size:18px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.lv::after{content:"";width:22px;height:22px;border-radius:50%;border:2px solid var(--ctl);flex:none;transition:border-color .2s var(--ease),background .2s var(--ease),box-shadow .2s var(--ease)}
+.lv:hover{border-color:var(--lav)}
+.lv[aria-pressed="true"]{border-color:var(--blue);background:var(--sel)}
+.lv[aria-pressed="true"]::after{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 4px var(--sel)}
+.pick-out{grid-column:7/13;background:var(--blue);color:#fff;border-radius:var(--r);padding:clamp(26px,3.4vw,44px);min-height:334px;display:flex;flex-direction:column;gap:14px}
+.pick-out p.b{color:var(--sel);font-size:18px;max-width:44ch}
+.pick-out p.f{font-weight:620}
+.pick-out .btn{margin-top:auto;align-self:flex-start}
+@media (max-width:1000px){.lv-list,.pick-out{grid-column:1/13}}
+
+/* programme */
+.show{margin-top:clamp(8px,2vw,24px)}
+.steps{grid-column:1/7}
+.step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;gap:16px;transition:opacity .4s var(--ease)}
+.pinned .step{opacity:.25}
+.pinned .step.on{opacity:1}
+.step .n{font-size:15px;font-weight:620;color:var(--blue)}
+.step .lede{max-width:44ch}
+.step .device{display:none}
+.show-stick{grid-column:8/13;position:sticky;top:0;height:100vh;display:grid;place-items:center}
+.disc{position:absolute;width:min(440px,92%);aspect-ratio:1;border-radius:50%;background:var(--sel);transition:background .6s var(--ease)}
+.show-stick[data-i="1"] .disc{background:var(--lav)}
+.show-stick[data-i="2"] .disc{background:#FFD9CE}
+.show-phone{position:relative;width:min(280px,64%)}
+.device{position:relative;border-radius:14% / 6.5%;padding:3.2%;background:var(--ink);box-shadow:0 40px 70px -30px rgba(16,19,35,.55)}
+.device .scr{position:relative;aspect-ratio:585/1266;border-radius:11.5% / 5.3%;overflow:hidden;background:#fff}
+.device .scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s var(--ease)}
+.show-phone .scr img:not(.on){opacity:0}
+.tones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;max-width:520px}
+.tone{background:var(--surf);border-radius:18px;padding:14px}
+.tone b{display:block;font-size:25px;font-weight:660;margin-top:6px;letter-spacing:-.02em}
+.tone span{font-size:14.5px;color:var(--ink2)}
+@media (max-width:1000px){.steps{grid-column:1/13}.show-stick{display:none}.step{min-height:0;padding:34px 0}.step .device{display:block;width:min(250px,66%);margin:0 0 24px}.tones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* method */
+.method{margin-top:clamp(36px,4.6vw,64px);row-gap:var(--gap)}
+.m{border-radius:var(--r);padding:clamp(22px,2.6vw,32px);display:flex;flex-direction:column;gap:10px;min-height:320px;position:relative;overflow:hidden}
+.m p{font-size:16.5px;max-width:34ch}
+.m-a{grid-column:1/8;background:var(--sel)}
+.m-b{grid-column:8/13;background:var(--orange)}
+.m-c{grid-column:1/5;padding:0;min-height:440px}
+.m-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.m-c .cap{position:relative;margin:auto 14px 14px;background:#fff;border-radius:20px;padding:16px 18px;font-weight:660;font-size:18px;line-height:1.25;letter-spacing:-.015em}
+.m-d{grid-column:5/9;background:var(--ink);color:#fff}
+.m-d p{color:var(--night-ink2)}
+.m-e{grid-column:9/13;background:var(--surf)}
+.ladder{display:flex;align-items:flex-end;gap:10px;margin-top:auto;height:150px}
+.ladder i{flex:1;border-radius:14px;background:var(--blue);display:flex;align-items:flex-start;justify-content:center;padding-top:10px;color:#fff;font-style:normal;font-weight:660;font-size:16px}
+.five{font-size:clamp(120px,15vw,220px);line-height:.8;font-weight:620;letter-spacing:-.06em;margin-top:auto}
+.wave{display:flex;align-items:center;gap:5px;height:84px;margin-top:auto}
+.wave i{flex:1;border-radius:4px;background:var(--lav);height:var(--h)}
+.langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.langs span{padding:9px 16px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:15.5px}
+.langs span.soon{background:transparent;border:1.5px solid var(--ctl);color:var(--ink2);font-weight:520}
+@media (max-width:1000px){.m-a,.m-b,.m-c,.m-d,.m-e{grid-column:1/13}.m{min-height:260px}.m-c{min-height:110vw;max-height:520px}}
+
+/* family */
+.fam{row-gap:44px;align-items:center}
+.fam-photos{grid-column:1/7;position:relative;padding:0 0 12% 0}
+.fam-photos .cut{width:82%;aspect-ratio:4/5}
+.fam-photos .b{position:absolute;right:0;bottom:0;width:44%;aspect-ratio:1;border-radius:var(--r);overflow:hidden;border:8px solid #fff}
+.fam-photos .b img{width:100%;height:100%;object-fit:cover}
+.fam-text{grid-column:8/13}
+.checks{display:flex;flex-direction:column;margin-top:28px;border-top:1px solid var(--line)}
+.checks li{display:flex;gap:14px;align-items:flex-start;font-size:17px;font-weight:560;padding:16px 0;border-bottom:1px solid var(--line)}
+.checks svg{flex:none;margin-top:3px}
+@media (max-width:1000px){.fam-photos,.fam-text{grid-column:1/13}}
+
+/* offer */
+.offer{background:var(--blue);color:#fff}
+.offer .side{color:var(--sel)}
+.offer-grid{margin-top:clamp(36px,4.6vw,64px);row-gap:36px;align-items:start}
+.stack{grid-column:1/8}
+.stack li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.26);align-items:baseline}
+.stack li:first-child{border-top:1px solid rgba(255,255,255,.26)}
+.stack i{font-style:normal;font-size:14px;font-weight:620;color:var(--lav)}
+.stack b{display:block;font-size:clamp(20px,2vw,26px);font-weight:640;letter-spacing:-.025em;line-height:1.15}
+.stack span{display:block;color:var(--sel);font-size:16.5px;margin-top:6px;max-width:46ch}
+.promise{grid-column:9/13;background:#fff;color:var(--ink);border-radius:var(--r);padding:clamp(24px,2.8vw,36px);display:flex;flex-direction:column;gap:14px;position:sticky;top:96px}
+.promise p{color:var(--ink2)}
+.promise .k{font-size:14.5px;font-weight:640;color:var(--blue)}
+.price{display:flex;align-items:baseline;gap:12px;margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}
+.price b{font-size:64px;line-height:1;font-weight:620;letter-spacing:-.05em}
+.promise .btn{margin-top:6px}
+@media (max-width:1000px){.stack,.promise{grid-column:1/13}.promise{position:static}}
+
+/* faq */
+.faq{grid-column:5/13;border-top:1.5px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font-size:clamp(19px,2vw,24px);font-weight:620;letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:44px;height:44px;border-radius:50%;flex:none;background:var(--surf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2317192A' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/18px no-repeat;transition:transform .3s var(--ease),background-color .2s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg);background-color:var(--lav)}
+.faq p{padding:0 64px 26px 0;color:var(--ink2);font-size:17.5px;max-width:60ch}
+.faq-head{grid-column:1/5}
+@media (max-width:1000px){.faq,.faq-head{grid-column:1/13}.faq-head{margin-bottom:28px}.faq p{padding-right:0}}
+
+/* final */
+.final{background:var(--night);color:#fff}
+.final-photo{border-radius:var(--r);overflow:hidden;aspect-ratio:21/9}
+.final-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.final-grid{margin-top:clamp(36px,5vw,72px);row-gap:36px;align-items:end}
+.final-text{grid-column:1/8}
+.wl{grid-column:9/13;background:var(--night2);border-radius:var(--r);padding:26px;display:flex;flex-direction:column;gap:12px}
+.wl label{font-size:14.5px;font-weight:600}
+.wl input[type=email]{min-height:54px;border-radius:14px;border:2px solid var(--ctl);background:#fff;color:var(--ink);padding:0 16px;font-size:17px;width:100%}
+.wl .btn{width:100%;min-height:54px}
+.wl .micro{color:var(--night-ink2)}
+@media (max-width:1000px){.final-text,.wl{grid-column:1/13}.final-photo{aspect-ratio:4/3}}
+.foot{background:var(--night);color:var(--night-ink2);font-size:14px;padding:26px 0 110px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--night-line);padding-top:22px}
+
+/* mobile sticky cta */
+.sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:40;display:none;transform:translateY(160%);transition:transform .4s var(--ease)}
+.sticky.show{transform:none}
+.sticky .btn{width:100%;box-shadow:0 14px 30px -10px rgba(16,19,35,.5)}
+@media (max-width:760px){.sticky{display:block}}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-<div id="app"><div class="boot" aria-live="polite"><p class="t-small">Loading the course</p></div></div>
-<noscript><p style="padding:24px">This app needs JavaScript.</p></noscript>
-<script type="module" src="/src/main.js"></script>
+
+<header class="nav" id="nav">
+<div class="wrap nav-in">
+<a class="mark" href="#top" aria-label="nnọọ, back to top">nnọọ<i></i></a>
+<nav class="seg" aria-label="Page">
+<a href="#programme">How it works</a>
+<a href="#family">Families</a>
+<a href="#offer">What you get</a>
+<a href="#questions">Questions</a>
+</nav>
+<a class="btn btn-k" href="/app/">Start free</a>
+</div>
+</header>
+
+<main id="top">
+
+<section class="hero wrap">
+<svg class="toneline" id="toneline" viewBox="0 0 900 560" aria-hidden="true"><path pathLength="1" d="M-20 250 H150 C215 250 215 92 280 92 H470 C545 92 535 400 610 400 H740 C800 400 800 520 860 520 H940"/></svg>
+<div class="grid hero-top">
+<div class="hero-side">
+<span class="badge"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17192A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+<p class="side">Igbo and Yoruba for people who grew up hearing the language and never got to speak it. Five minutes a lesson. Out loud from lesson one.</p>
+<div class="hero-cta"><a class="btn btn-p" href="/app/">Start speaking free</a><a class="txt-link" href="#programme">See how it works</a></div>
+<p class="micro">No account. No card. Nothing to download.</p>
+</div>
+<h1 class="d1 hero-h"><span>You understand every word.</span> <span class="blue">Now answer back.</span></h1>
+</div>
+
+<div class="grid cards">
+<a class="c c-photo" href="/app/">
+<img src="/img/kitchen-1600.jpg" srcset="/img/kitchen-800.jpg 800w, /img/kitchen-1600.jpg 1600w" sizes="(max-width:1000px) 100vw, 50vw" width="1600" height="1062" fetchpriority="high" alt="A grandmother and her granddaughter laughing together at the kitchen table">
+<span class="lesson"><span><small>Lesson one, about 5 minutes</small><b>Hello and thank you</b></span><span class="go" style="background:var(--ink)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span></span>
+</a>
+<div class="c-mid">
+<div class="c c-word">
+<div class="c-row"><span class="tag">Igbo</span><span class="spk"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17192A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6"/></svg></span></div>
+<p class="word" lang="ig">Ndewo</p><p>Hello</p>
+</div>
+<div class="c c-turn">
+<span class="mic"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FF7048" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+<b>Your turn.<br>Say it out loud.</b>
+</div>
+</div>
+<div class="c c-tone">
+<div class="c-row"><span class="tag">Yoruba</span></div>
+<svg class="tl" viewBox="0 0 150 40" fill="none" stroke="#FF7048" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M4 20 H30 C38 20 38 6 46 6 H70 C80 6 78 34 88 34 H146"/></svg>
+<p class="word" lang="yo">Ẹ káàbọ̀</p><p>Welcome</p>
+<p class="note">The line is the pitch. In Yoruba, change the pitch and you change the word.</p>
+</div>
+</div>
+
+<div class="facts">
+<div class="fact"><b>5</b><span>minutes a lesson</span></div>
+<div class="fact"><b>1st</b><span>lesson has you speaking out loud</span></div>
+<div class="fact"><b>2</b><span>languages, Igbo and Yoruba</span></div>
+<div class="fact"><b>0</b><span>accounts, cards or downloads to start</span></div>
+</div>
+</section>
+
+<section class="sec gen dark" style="margin-top:clamp(72px,10vw,150px)">
+<div class="wrap">
+<div class="grid head">
+<p class="side">What is at stake</p>
+<div class="main"><h2 class="d2">A language doesn't leave a family all at once.</h2><p class="lede" style="margin-top:20px">It leaves one polite English answer at a time.</p></div>
+</div>
+<div class="grid gen-body">
+<figure class="gen-fig"><div class="cut"><img src="/img/elder-800.jpg" srcset="/img/elder-800.jpg 800w, /img/elder-1600.jpg 1600w" sizes="(max-width:1000px) 420px, 33vw" width="800" height="1071" alt="An Igbo elder in a red cap and coral beads, smiling"></div><figcaption>He has waited a long time to hear it from you.</figcaption></figure>
+<ul class="gen-list">
+<li><span class="who">Your parents</span><span class="what">speak it.</span><p>It is home, prayer and being told off. They never had to learn it.</p></li>
+<li><span class="who">You</span><span class="what">understand it.</span><p>Every word. But when it is your turn, the reply comes out in English.</p></li>
+<li class="hot"><span class="who">Your children</span><span class="what">are next.</span><p>They will speak what they hear you speak.</p></li>
+</ul>
+<p class="gen-close">The gap between understanding and speaking is where a family keeps its language or loses it. This course starts there.</p>
+</div>
+</div>
+</section>
+
+<section class="sec wrap">
+<div class="grid say">
+<div class="say-text">
+<p class="side" style="margin-bottom:18px">Why the other apps did not work</p>
+<h2 class="d2">Tapping pictures is not speaking.</h2>
+<p class="lede" style="margin-top:28px">You may have tried an app already. You matched words to pictures, kept a streak going, and still froze when your aunt asked how work was.</p>
+<p class="lede">You did not fail. The method did. Nobody learns to speak by staying quiet, so here you are asked to speak in the first five minutes.</p>
+</div>
+<div class="say-fig">
+<div class="cut r"><img src="/img/call-home-800.jpg" srcset="/img/call-home-800.jpg 800w, /img/call-home-1600.jpg 1600w" sizes="(max-width:1000px) 100vw, 40vw" width="800" height="1000" alt="A woman laughing on a video call home, hand on her chest"></div>
+<div class="note-card"><span class="dot"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17192A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>This time, she answers</b><small>The call home, in the language of home</small></span></div>
+</div>
+</div>
+</section>
+
+<section class="sec pick" id="you">
+<div class="wrap">
+<div class="grid head">
+<p class="side">Start where you are. The course asks this on day one and changes what it teaches you.</p>
+<div class="main"><h2 class="d2">Which one sounds like you?</h2></div>
+</div>
+<div class="grid pick-grid">
+<div class="lv-list" id="levels"></div>
+<div class="pick-out onblue" aria-live="polite">
+<span class="tag">What you get</span>
+<h3 class="d3" id="p-title" style="margin-top:6px"></h3>
+<p class="b" id="p-body"></p>
+<p class="f" id="p-first"></p>
+<a class="btn btn-w" href="/app/">Start at my level</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="programme" style="padding-bottom:0">
+<div class="wrap">
+<div class="grid head">
+<p class="side">The programme is called Understand to Speak. It is built for people who follow the language and cannot yet reply in it.</p>
+<div class="main"><h2 class="d2">Three things happen in every lesson.</h2></div>
+</div>
+<div class="grid show">
+<div class="steps">
+<article class="step on" data-i="0">
+<div class="device"><div class="scr"><img src="/img/s-conversation.jpg" width="585" height="1266" alt="A guided conversation: greet your aunt respectfully, then tap and answer"></div></div>
+<p class="n">One</p>
+<h3 class="d3">You answer first.</h3>
+<p class="lede">The screen goes dark. You are told who you are talking to: your aunt, at home, in the morning. You answer out loud, then hear the model. The order matters. It is the difference between recognising a sentence and owning it.</p>
+</article>
+<article class="step" data-i="1">
+<div class="device"><div class="scr"><img src="/img/s-tone.jpg" width="585" height="1266" alt="Tone studio: the Yoruba word for vehicle with its pitch drawn as a line"></div></div>
+<p class="n">Two</p>
+<h3 class="d3">You see the tone.</h3>
+<p class="lede">In Yoruba the same letters make four different words. Only the pitch changes. So Tone studio draws the pitch as a line and lets you record yourself against it.</p>
+<div class="tones" lang="yo">
+<div class="tone"><svg aria-hidden="true" width="56" height="20" viewBox="0 0 56 20" fill="none" stroke="#FF7048" stroke-width="3.5" stroke-linecap="round"><path d="M4 10H24M32 10H52"/></svg><b>ọkọ</b><span lang="en">husband</span></div>
+<div class="tone"><svg aria-hidden="true" width="56" height="20" viewBox="0 0 56 20" fill="none" stroke="#FF7048" stroke-width="3.5" stroke-linecap="round"><path d="M4 10H24M32 17H52"/></svg><b>ọkọ̀</b><span lang="en">vehicle</span></div>
+<div class="tone"><svg aria-hidden="true" width="56" height="20" viewBox="0 0 56 20" fill="none" stroke="#FF7048" stroke-width="3.5" stroke-linecap="round"><path d="M4 10H24M32 3H52"/></svg><b>ọkọ́</b><span lang="en">hoe</span></div>
+<div class="tone"><svg aria-hidden="true" width="56" height="20" viewBox="0 0 56 20" fill="none" stroke="#FF7048" stroke-width="3.5" stroke-linecap="round"><path d="M4 17H24M32 17H52"/></svg><b>ọ̀kọ̀</b><span lang="en">spear</span></div>
+</div>
+</article>
+<article class="step" data-i="2">
+<div class="device"><div class="scr"><img src="/img/s-progress.jpg" width="585" height="1266" alt="Progress screen: work on speaking from memory next, with counts from your own answers"></div></div>
+<p class="n">Three</p>
+<h3 class="d3">You get proof, not points.</h3>
+<p class="lede">No reward for opening the app. You see what you have met, what you can say from memory and what you said before hearing it, counted from your real answers. Then you are told the one thing to work on next.</p>
+</article>
+</div>
+<div class="show-stick" id="showStick" data-i="0" aria-hidden="true">
+<span class="disc"></span>
+<div class="show-phone"><div class="device"><div class="scr" id="showScr"></div></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec">
+<div class="wrap">
+<div class="grid head">
+<p class="side">The method under the lessons</p>
+<div class="main"><h2 class="d2">Small lessons. Serious method.</h2></div>
+</div>
+<div class="grid method">
+<div class="m m-a"><h3 class="d4">Words come back just before you forget them</h3><p>Each word returns for review after 1, 3, 7, 16 and 35 days. Get it wrong and it comes back tomorrow.</p><div class="ladder" aria-hidden="true"><i style="height:28%">1</i><i style="height:42%">3</i><i style="height:58%">7</i><i style="height:78%">16</i><i style="height:100%">35</i></div></div>
+<div class="m m-b"><h3 class="d4">Short enough to do today</h3><p>Minutes a lesson. No hour to find.</p><div class="five" aria-hidden="true">5</div></div>
+<div class="m m-c"><img src="/img/teen-800.jpg" srcset="/img/teen-800.jpg 800w, /img/teen-1600.jpg 1600w" sizes="(max-width:1000px) 100vw, 33vw" width="800" height="1000" alt="A teenage girl walking down the street, saying a phrase into her phone and smiling"><div class="cap">Practise where nobody is marking you.</div></div>
+<div class="m m-d"><h3 class="d4">Slow it down, keep the pitch</h3><p>Play any phrase at half speed. The tones stay true, so you hear exactly what to copy.</p><div class="wave" aria-hidden="true"><i style="--h:30%"></i><i style="--h:62%"></i><i style="--h:90%"></i><i style="--h:54%"></i><i style="--h:100%"></i><i style="--h:70%"></i><i style="--h:40%"></i><i style="--h:84%"></i><i style="--h:58%"></i><i style="--h:96%"></i><i style="--h:46%"></i><i style="--h:72%"></i><i style="--h:34%"></i><i style="--h:60%"></i><i style="--h:22%"></i></div></div>
+<div class="m m-e"><h3 class="d4">Your language, then the next</h3><p>Two today. More are planned.</p><div class="langs"><span>Igbo</span><span>Yoruba</span><span class="soon">Hausa</span><span class="soon">Pidgin</span><span class="soon">Twi</span><span class="soon">Swahili</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap" id="family" style="padding-top:0">
+<div class="grid fam">
+<div class="fam-photos">
+<div class="cut"><img src="/img/father-son-800.jpg" srcset="/img/father-son-800.jpg 800w, /img/father-son-1600.jpg 1600w" sizes="(max-width:1000px) 82vw, 40vw" width="800" height="1000" alt="A father laughing as his young son proudly says a word out loud"></div>
+<div class="b"><img src="/img/giggle-800.jpg" width="800" height="800" alt="A little girl giggling, cheek to cheek with her mother"></div>
+</div>
+<div class="fam-text">
+<p class="side" style="margin-bottom:18px">For families</p>
+<h2 class="d2">Children speak what they hear you speak.</h2>
+<p class="lede" style="margin-top:24px">Add a profile for each child and learn beside them. A four year old gets spoken instructions, big buttons and no typing. A twelve year old gets the grammar in short form. You get the full course.</p>
+<ul class="checks">
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#08765C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>A child's voice never leaves the device</li>
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#08765C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No open chat with an AI, no leaderboards, no strangers</li>
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#08765C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Children are never marked on how they sound</li>
+<li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#08765C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>The grown-ups area sits behind a check</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="sec offer onblue" id="offer">
+<div class="wrap">
+<div class="grid head">
+<p class="side">What you get today</p>
+<div class="main"><h2 class="d2">Everything below. In the next five minutes.</h2></div>
+</div>
+<div class="grid offer-grid">
+<ul class="stack">
+<li><i>01</i><div><b>Your first unit, open now</b><span>Greetings and introductions: eight lessons and a unit check, in Igbo or Yoruba.</span></div></li>
+<li><i>02</i><div><b>Guided conversations</b><span>Real situations, answered out loud. Greeting an elder. Meeting someone new.</span></div></li>
+<li><i>03</i><div><b>Tone studio</b><span>Hear a word, record yourself, compare the pitch.</span></div></li>
+<li><i>04</i><div><b>Review that runs itself</b><span>Words return on schedule, so what you learn this week is still there next month.</span></div></li>
+<li><i>05</i><div><b>A placement check</b><span>Optional. Skip the lessons you can already do.</span></div></li>
+<li><i>06</i><div><b>Profiles for your children</b><span>Each child learns at their own age and pace.</span></div></li>
+</ul>
+<div class="promise">
+<p class="k">The five-minute promise</p>
+<h3 class="d3">By the end of lesson one you will have said hello, welcome and thank you. Out loud.</h3>
+<p>In Igbo or Yoruba. If you have not, you have lost five minutes and nothing else.</p>
+<div class="price"><b>£0</b><span class="micro">to start. No account, no card.</span></div>
+<a class="btn btn-p" href="/app/">Start speaking free</a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec wrap" id="questions">
+<div class="grid">
+<div class="faq-head"><h2 class="d2">Before you start</h2></div>
+<div class="faq">
+<details><summary>I am embarrassed by how I sound</summary><p>That is the reason to practise here first. Nobody hears you. You rate yourself against the model, and you can slow any phrase down without changing its pitch.</p></details>
+<details><summary>I have tried apps before and stopped</summary><p>A common reason is weeks of tapping pictures with nothing to show for it in a real conversation. Here you speak in the first five minutes, and every lesson ends with something you can say.</p></details>
+<details><summary>Is it too late for my children?</summary><p>No. But each year it gets harder to start, for them and for you. Five minutes today is worth more than a plan for next summer.</p></details>
+<details><summary>Who checks the lessons?</summary><p>Native speakers review every lesson before it is marked final. Until then the lesson tells you plainly that it is a draft.</p></details>
+<details><summary>Is there an iPhone or Android app?</summary><p>Today it runs in your phone's browser with nothing to install. The iPhone and Android apps are next. Leave your email below and you will hear first.</p></details>
+<details><summary>What about my language?</summary><p>Igbo and Yoruba are here now. Hausa, Nigerian Pidgin, Twi and Swahili are planned.</p></details>
+</div>
+</div>
+</section>
+
+<section class="sec final dark" id="waitlist" style="padding-bottom:clamp(48px,6vw,80px)">
+<div class="wrap">
+<div class="final-photo"><img src="/img/dinner-1600.jpg" srcset="/img/dinner-800.jpg 800w, /img/dinner-1600.jpg 1600w" sizes="100vw" width="1600" height="686" alt="Three generations of a family laughing together around the dinner table"></div>
+<div class="grid final-grid">
+<div class="final-text">
+<h2 class="d1" style="text-wrap:balance">Make the next call home sound different.</h2>
+<p class="lede" style="margin-top:24px;max-width:36ch;color:#fff">One sentence today. A conversation by the time you next sit at that table.</p>
+<div class="hero-cta" style="margin-top:30px"><a class="btn btn-w" href="/app/">Start speaking free</a><span class="micro" style="color:var(--night-ink2)">No account. No card.</span></div>
+</div>
+<form class="wl" id="wl">
+<h3 class="d4">Want it as an iPhone or Android app?</h3>
+<label for="wl-email">Email</label>
+<input id="wl-email" type="email" autocomplete="email" placeholder="you@example.com">
+<button type="submit" class="btn btn-w">Tell me when it is ready</button>
+<p class="micro" id="wl-msg" role="status">One email when the app is ready. Nothing else.</p>
+</form>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer class="foot"><div class="wrap"><p>nnọọ is a working name.</p><p>Photographs are produced images of models, not customers. App screens are from the current build.</p></div></footer>
+
+<div class="sticky" id="sticky"><a class="btn btn-p" href="/app/">Start speaking free</a></div>
+
+<script>
+(function(){
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var E='cubic-bezier(.22,1,.36,1)';
+// images: one retry if a request fails on a weak connection
+[].forEach.call(document.images,function(im){im.addEventListener('error',function(){if(im.dataset.retried)return;im.dataset.retried='1';var s=im.currentSrc||im.src;im.removeAttribute('srcset');setTimeout(function(){im.src=s.split('?')[0]+'?r=1';},600);});});
+if(!reduce){
+// signature: the tone line draws itself once
+var tp=document.querySelector('#toneline path');tp.style.strokeDashoffset='1';tp.getBoundingClientRect();tp.style.transition='stroke-dashoffset 1.4s '+E+' .15s';tp.style.strokeDashoffset='0';
+}
+// nav + sticky cta
+var nav=document.getElementById('nav'),sticky=document.getElementById('sticky'),fin=document.getElementById('waitlist'),tick=false;
+function frame(){tick=false;var y=window.scrollY;nav.classList.toggle('stuck',y>8);sticky.classList.toggle('show',y>640&&fin.getBoundingClientRect().top>window.innerHeight*.7);}
+function req(){if(!tick){tick=true;requestAnimationFrame(frame);}}window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);frame();
+// programme: pinned phone on wide screens only, so phones never download it twice
+var steps=[].slice.call(document.querySelectorAll('.step')),stick=document.getElementById('showStick'),scr=document.getElementById('showScr'),shots=[];
+if(window.matchMedia('(min-width:1001px)').matches){
+document.documentElement.classList.add('pinned');
+['s-conversation','s-tone','s-progress'].forEach(function(n,i){var im=new Image();im.width=585;im.height=1266;im.src='/img/'+n+'.jpg';im.alt='';if(i===0)im.className='on';scr.appendChild(im);shots.push(im);});
+if('IntersectionObserver' in window){var so=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var i=+e.target.getAttribute('data-i');steps.forEach(function(s,k){s.classList.toggle('on',k===i);});shots.forEach(function(s,k){s.classList.toggle('on',k===i);});stick.setAttribute('data-i',i);});},{rootMargin:'-45% 0px -45% 0px'});steps.forEach(function(s){so.observe(s);});}
+}
+// picker
+var data=[
+{id:'new',label:'I am new to it',title:'The full course, from the first greeting',body:'You hear each phrase, see it and repeat it before you are asked to produce it. Tone is taught from the first day, so there is nothing to unlearn later.',first:'Your first lesson: hello and thank you.'},
+{id:'few',label:'I know a few words',title:'Keep what you know. Fill in the rest',body:'A short optional check lets you skip lessons you can already do. Then you build full sentences around the words you have.',first:'The check is optional. You can skip it.'},
+{id:'understand',label:'I understand a lot but struggle to reply',title:'Understand to Speak',body:'You will not be asked the meaning of words you have known since you were five. You answer first, out loud, from memory, and hear the model after.',first:'This is the group the course was designed around.'},
+{id:'talk',label:'I can hold a simple conversation',title:'Start where your gaps are',body:'Lessons you test out of are marked as known. You begin at the first thing you cannot yet do, and tone practice sharpens what you already say.',first:'Tone studio is open from the start.'}];
+var box=document.getElementById('levels'),cur='understand';
+function show(){data.forEach(function(d,i){box.children[i].setAttribute('aria-pressed',d.id===cur?'true':'false');if(d.id===cur){document.getElementById('p-title').textContent=d.title;document.getElementById('p-body').textContent=d.body;document.getElementById('p-first').textContent=d.first;}});}
+data.forEach(function(d){var b=document.createElement('button');b.type='button';b.className='lv';b.textContent=d.label;b.addEventListener('click',function(){cur=d.id;show();});box.appendChild(b);});show();
+// waitlist (not connected yet)
+document.getElementById('wl').addEventListener('submit',function(e){e.preventDefault();var m=document.getElementById('wl-msg');m.textContent='The list is not open yet, so nothing was saved. The first lesson is open now, and it is free.';m.style.color='#fff';});
+})();
+</script>
 </body>
 </html>

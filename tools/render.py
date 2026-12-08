@@ -18,7 +18,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
         for name, route in routes:
-            await pg.goto('http://localhost:8790/' + route); await pg.wait_for_timeout(1200)
+            await pg.goto('http://localhost:8790/app/' + route); await pg.wait_for_timeout(1200)
             await pg.screenshot(path=f'{OUT}/{name}.png', full_page=True)
             spec = await pg.evaluate(open('/home/claude/nnoo/devtools/extract.js').read()); spec['screen'] = name
             open(f'{OUT}/{name}.json', 'w').write(json.dumps(spec, ensure_ascii=False, indent=1))
