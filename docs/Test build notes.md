@@ -22,6 +22,7 @@ See `Design system v4.md` and `V4 change log.md`. Noto Sans Variable; locked pal
 
 ## Voice status
 
+- **Indigenius AI is switched on (8 Dec 2026) for internal testing**: native Igbo and Yoruba voices for every Igbo and Yoruba clip; ElevenLabs for English instructions and as automatic fallback. Most clips still end with a spoken credit to Indigenius AI. About 3,400 free credits were left when it went on, roughly 80 new clips.
 - ElevenLabs Eleven v3 lists Yoruba (sent with language code `yo`), not Igbo.
 - The key is on a free plan, so the mapped Nigerian library voices are refused and stock voices stand in. A paid plan switches to the intended voices with no code change.
 - Audio is generated only when played, two requests at a time.
