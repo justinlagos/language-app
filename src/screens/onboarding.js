@@ -22,7 +22,7 @@ export function Welcome() {
         <p class="lede">A structured course for children and adults: listening, speaking, reading, writing and real conversation, with tone taught properly.</p>
       </div>
       <div class="welcome-phrase">
-        <div class="row between nowrap"><div><p class="ig ig-xl" lang="ig">Nnọọ.</p><p class="en en-l">Welcome.</p></div><${Play} clip=${clip.item('nnoo')} big label="Hear it"/></div>
+        <div class="row between"><div><p class="ig ig-xl" lang="ig">Nnọọ.</p><p class="en en-l">Welcome.</p></div><${Play} clip=${clip.item('nnoo')} big label="Hear it"/></div>
       </div>
       <ul class="pillars">
         <li><b>01</b>For people who understand Igbo but find it hard to reply.</li>

@@ -65,7 +65,7 @@ export function ContentTag({ id, item }) {
 export function AudioTag({ status, fallback }) {
   if (!status) return null;
   const s = AUDIO_STATUS[status] || AUDIO_STATUS.provisional;
-  return html`<span class=${'tag ' + (s.tone === 'ok' ? 'tag-ok' : s.tone === 'warn' ? 'tag-warn' : '')} title=${s.label}>${s.short}${fallback ? ' (stand-in)' : ''}</span>`;
+  return html`<span class=${'tag ' + (s.tone === 'ok' ? 'tag-ok' : s.tone === 'warn' ? 'tag-warn' : '')} title=${fallback ? 'Stock AI voice standing in for the intended voice. Not checked by a native speaker.' : s.label}>${fallback ? 'Stand-in voice' : s.short}</span>`;
 }
 
 export function useClip(clipId) {
@@ -130,7 +130,7 @@ export function Play({ clip, rate = 1, big, mini, label = 'Listen', onPlayed, au
   };
   useEffect(() => { if (autoplay) { const t = setTimeout(play, 250); return () => clearTimeout(t); } }, [clip]);
   const off = st.status === 'unavailable';
-  return html`<span class="row nowrap" style="gap:10px">
+  return html`<span class="row" style="gap:10px">
     ${mini ? html`<button class=${'play-mini' + (busy ? ' playing' : '')} onClick=${play} disabled=${off} aria-label=${busy ? 'Stop' : label}><${Icon} name=${busy ? 'pause' : 'play'} size=${16}/></button>`
       : big ? html`<button class=${'play-big' + (busy ? ' playing' : '')} onClick=${play} disabled=${off} aria-label=${busy ? 'Stop' : label}><${Icon} name=${busy ? 'pause' : 'play'} size=${30}/></button>`
           : html`<${Button} kind=${kind} size="s" icon=${busy ? 'pause' : 'play'} onClick=${play} disabled=${off}>${label}<//>`}
