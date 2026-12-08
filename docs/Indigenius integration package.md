@@ -71,3 +71,19 @@ These hold whichever provider is used, and are what Indigenius would integrate i
 5. **Keys stay server-side** as encrypted environment variables.
 6. **Speak states the integration must support**: playing, listening, recording, processing, interrupted, silence detected, permission denied, network error with retry, completed. Recognition would add one state, "Checking what you said", between processing and the result, and must return confidence so the app can fall back to the learner confirming what they said.
 7. **No fabricated scores.** Pronunciation feedback appears only from a method validated on learner speech, with its confidence shown.
+
+## 8. First API test (8 Dec 2026)
+
+Done with a developer key on the free 5,000 credits. About 1,500 credits used. Listening page with both voices side by side: "Indigenius voice test" artifact.
+
+- **API**: `https://api.indigenius.ai/v1`, `X-API-Key` header. Text to speech is `POST /create-studio/text-to-speech` with `content`, `speed`, `voiceId`, `voiceName`, `voiceGender`, `provider: indigenius_voice_native`, `languageCode` (`yor`, `ibo`), `language` (`Yoruba`, `Igbo`). The call returns when the audio is ready (median 2.0 s, up to 3.7 s); `GET .../text-to-speech/{id}` gives `fileUrl`, a public WAV.
+- **Voices**: native Igbo Female, Igbo Male, Yoruba Female, Yoruba Male (marked pro). The "premium" list reuses ElevenLabs stock voice ids.
+- **Spoken credit**: 14 of 16 clips end with a sentence crediting Indigenius AI in the same language, worded differently each time and billed. Must be switched off for this product.
+- **Audio**: 16 kHz mono WAV; median 1.6 s of silence before speech (up to 3.1 s). Cost about 6.7 credits per second of audio.
+- **Speech to text**: `POST /create-studio/speech-to-text` (multipart, `language`, `file`) returns text with segment times. Close on short sentences; single tone words collapse (all four akwa words heard as "Aqua", the ọkọ set as "Oko" or "Okay"); tone marks inconsistent.
+- **Data**: audio uploaded for transcription stays at a public URL, and remains after the job is deleted. No learner audio is sent until this changes.
+- **Tones**: an automatic pitch check was inconclusive; native listeners must judge the ọkọ and akwa sets.
+
+In the app: `api/_lib/providers.js` has a working Indigenius adapter, off by default. `INDIGENIUS_API_KEY` plus `INDIGENIUS_TTS=test` lets `/api/tts?id=...&p=indigenius` serve their voice for side-by-side checks; `INDIGENIUS_TTS=on` makes it the first choice for Igbo and Yoruba. The key is not yet stored in Vercel.
+
+Asks for Yinka, from this test: remove the spoken credit for this account; trim leading silence; 24 or 44.1 kHz output; private storage for uploads with real deletion; Igbo tonal model timeline; pricing for cached, reused clips.
