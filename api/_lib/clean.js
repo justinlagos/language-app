@@ -88,18 +88,35 @@ function lastWord(words, text) {
 // Turn aligned times into a cut. The end goes at the start of the pause after the last requested
 // word if there is one (Yoruba has a clear pause between sentences); otherwise at the end of that
 // word (Igbo often runs straight into the next sentence). The start goes back to silence.
-function cutFromWords(x, rate, words, text) {
+// Aligned word times are often 50 to 150 ms off at word edges, so the cut is not placed at those
+// times. The end goes into the gap after the last requested word: the quietest point between that
+// word and a little past where the next word is said to start, with a penalty of 2 dB per 10 ms for
+// going past it, so a closure inside the next word is not mistaken for the gap. `reach` is how far past is allowed: small (60 ms) when the next word is the spoken credit,
+// whose first syllable must never be heard; larger between two requested lines. In a real pause the
+// cut goes 50 ms into it; in run-on speech (Igbo often runs on) it goes at the low point between words,
+// never before the aligned end of the last word.
+// The start goes back from the first word to silence, never before `from` (the previous line's end).
+function cutFromWords(x, rate, words, text, opts = {}) {
+  const reach = opts.reach == null ? 6 : opts.reach;
   const i = lastWord(words, text);
   if (i < 0) return null;
-  const db = loudness(x, rate);
-  const le = Math.round(words[i].end * 100), ns = words[i + 1] ? Math.round(words[i + 1].start * 100) : db.length - 1;
-  let end = le;
-  for (let f = Math.max(0, le - 5); f < Math.min(ns, db.length); f++) {
-    if (db[f] < -30) { let run = 0; while (run < 4 && f + run < db.length && db[f + run] < -30) run++; end = Math.min(f + run, ns - 1); break; }
+  const db = loudness(x, rate), sm = smooth(db), N = db.length;
+  const fr = (t) => Math.max(0, Math.min(N - 1, Math.round(t * 100)));
+  const le = fr(words[i].end), ns = words[i + 1] ? fr(words[i + 1].start) : N - 1;
+  let q = le, best = Infinity;
+  for (let f = le; f <= Math.min(N - 1, Math.max(le, ns + reach)); f++) {
+    const c = sm[f] + 2 * Math.max(0, f - ns);
+    if (c < best) { best = c; q = f; }
   }
-  let start = Math.round(words[0].start * 100);
-  for (let f = start; f >= Math.max(0, start - 30); f--) { start = f; if (db[f] < -40) break; }
-  return { start: Math.max(0, start - 2) / 100, end: end / 100, method: 'alignment' };
+  let end = q;
+  if (db[q] < -30) { let p = q; while (p > Math.max(0, le - 5) && db[p - 1] < -30) p--; end = Math.min(q, p + 5); }
+  const lo = opts.from ? fr(opts.from) : 0;
+  const s0 = Math.max(lo, fr(words[0].start));
+  let start;
+  if (db[s0] < -30) { let o = s0; while (o < Math.min(N - 1, s0 + 30) && db[o] < -30) o++; start = Math.max(lo, o - 3); }
+  else { let f = s0; while (f > Math.max(lo, s0 - 30) && db[f] >= -30) f--; start = db[f] < -30 ? Math.max(lo, f - 2) : Math.max(lo, f); }
+  if (end <= start) return null;
+  return { start: start / 100, end: end / 100, method: 'alignment' };
 }
 
 async function alignCut(wav, x, rate, full, text, meta) {

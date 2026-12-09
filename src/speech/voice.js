@@ -43,7 +43,7 @@ export function peekClip(id) {
   const done = cache.get(id);
   if (done && done.value) return done.value;
   const rec = recordings().find((r) => r.clip === id);
-  if (rec) return { id, status: rec.status, provider: 'recorded' };
+  if (rec) return { id, status: rec.status, provider: rec.provider || 'recorded' };
   if (down) return { id, status: 'unavailable', reason: down };
   return { id, status: 'pending' };
 }
@@ -54,7 +54,7 @@ export async function getClip(id) {
   const entry = {};
   entry.promise = (async () => {
     const rec = recordings().find((r) => r.clip === id);
-    if (rec) return { id, status: rec.status, provider: 'recorded', url: rec.url, speaker: rec.speaker };
+    if (rec) return { id, status: rec.status, provider: rec.provider || 'recorded', url: rec.url, speaker: rec.speaker };
     await slot();
     try {
       const r = await fetch(`/api/tts?id=${encodeURIComponent(id)}&v=${CONTENT_VERSION}`);

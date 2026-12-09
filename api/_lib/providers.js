@@ -116,6 +116,10 @@ const indigenius = {
       const d = await (await fetch(`${api}/${made.data.id}`, { headers })).json();
       const file = d && d.data && d.data.fileUrl;
       if (!file) return { ok: false, error: 'provider_failed' };
+      // Never play a clip whose words or tone marks differ from what was asked (seen in batch tests).
+      const key = (t) => String(t || '').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+      const said = key(d.data.content), asked = key(clip.text);
+      if (said !== asked && !said.startsWith(asked + ' ')) { console.warn(`indigenius changed the text: asked "${clip.text}", said "${d.data.content}"`); return { ok: false, error: 'provider_failed' }; }
       const a = await fetch(file, { headers: { 'user-agent': 'language-app/1.0' } });
       if (!a.ok) return { ok: false, error: 'provider_failed' };
       // Keep only the requested words: drop the leading silence and the spoken credit Indigenius adds.
